@@ -7,27 +7,26 @@ const root = "e:\\ilm.io";
 const exportDir = path.join(root, "docs", "assignment-export");
 const figDir = path.join(exportDir, "figures");
 
-const live = JSON.parse(
-  fs.readFileSync(path.join(exportDir, "live_verification_results.json"), "utf8")
-);
-
 const HANDBOOK_URL =
   "https://github.com/Syamendrra/ilm-io/raw/main/public/ilm-io-v2-handbook.pdf";
 const HANDBOOK_SHORT = "github.com/Syamendrra/ilm-io/.../ilm-io-v2-handbook.pdf";
 
-function readPng(filename) {
+function readImg(filename) {
   const full = path.join(figDir, filename);
   const buf = fs.readFileSync(full);
+  const isGif = filename.toLowerCase().endsWith(".gif");
+  const w = isGif ? buf.readUInt16LE(6) : buf.readUInt32BE(16);
+  const h = isGif ? buf.readUInt16LE(8) : buf.readUInt32BE(20);
+  const mime = isGif ? "image/gif" : "image/png";
   return {
     path: full,
-    dataUri: "data:image/png;base64," + buf.toString("base64"),
-    pptxData: "image/png;base64," + buf.toString("base64"),
-    w: buf.readUInt32BE(16),
-    h: buf.readUInt32BE(20),
+    dataUri: `data:${mime};base64,` + buf.toString("base64"),
+    pptxData: `${mime};base64,` + buf.toString("base64"),
+    w,
+    h,
   };
 }
 
-// Fit image into bounding box (x, y, maxW, maxH) preserving exact aspect ratio
 function fitBox(img, x, y, maxW, maxH, centerX = true, centerY = true) {
   const scale = Math.min(maxW / img.w, maxH / img.h);
   const w = img.w * scale;
@@ -41,38 +40,17 @@ function fitBox(img, x, y, maxW, maxH, centerX = true, centerY = true) {
 }
 
 const IMG = {
-  logo: readPng("upnm_logo.png"),
-  qr: readPng("qr_handbook.png"),
-  arch: readPng("fig_diag_arch.png"),
-  pipeline: readPng("fig_diag_pipeline.png"),
-  tiers: readPng("fig_diag_tiers.png"),
-  home: readPng("fig_home.png"),
-  research: readPng("fig_research.png"),
-  educator: readPng("fig_educator.png"),
-  student: readPng("fig_student.png"),
-  controls: readPng("fig_controls.png"),
-  inspector: readPng("fig_inspector.png"),
+  logo: readImg("upnm_logo.png"),
+  qr: readImg("qr_handbook.png"),
+  arch: readImg("fig_diag_arch.png"),
+  pipeline: readImg("fig_diag_pipeline.png"),
+  tiers: readImg("fig_diag_tiers.png"),
+  gPreview: readImg("demo_preview_artifact.gif"),
+  gThemes: readImg("demo_themes_access.gif"),
+  gLang: readImg("demo_languages_student.gif"),
+  gInsp: readImg("demo_inspector_safety.gif"),
 };
 
-const M = {
-  model: live.checks.health.gemini.model,
-  ragCoga: live.checks.rag.w3c_coga.topScore,
-  ragKssm: live.checks.rag.kssm_oku.topScore,
-  ragPed: live.checks.rag.pedagogy.topScore,
-  ragUni: live.checks.rag.universal.topScore,
-  ragUp: live.checks.rag.uploaded.topScore,
-  msCold: live.checks.translate.msColdMs,
-  msWarm: live.checks.translate.msWarmMs,
-  ttsBytes: live.checks.tts.bytes,
-  ttsMs: live.checks.tts.ms,
-  students: live.checks.authAndRoster.studentCount,
-  reports: live.checks.authAndRoster.reportCount,
-  evalPassed: live.evalSuite.passed,
-  evalTotal: live.evalSuite.total,
-  evalSec: (live.evalSuite.totalMs / 1000).toFixed(1),
-};
-
-// Palette (UPNM Navy + Accessible Emerald + Warm Amber accent)
 const C = {
   navy: "0F172A",
   blue: "1E3A5F",
@@ -83,7 +61,7 @@ const C = {
   amber: "D97706",
   amberSoft: "FFFBEB",
   blueSoft: "EFF6FF",
-  rose: "B91C1C",
+  rose: "DC2626",
   roseSoft: "FEF2F2",
   bg: "F8FAFC",
   white: "FFFFFF",
@@ -91,899 +69,706 @@ const C = {
   muted: "64748B",
   border: "CBD5E1",
 };
-
 const FONT = "Segoe UI";
 
-// =============================================================================
-// PART A: EDITABLE 16:9 POWERPOINT (.pptx) VIA PPTXGENJS
-// =============================================================================
 const pptx = new PptxGenJS();
 pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
 pptx.author = "Group 5 — TST 3273 (UPNM)";
 pptx.company = "Universiti Pertahanan Nasional Malaysia";
-pptx.title = "ilm.io v2 — Universal Inclusive Agentic AI Learning Platform";
-pptx.subject = "TST 3273 Artificial Intelligence Group Project Presentation";
+pptx.title = "ilm.io v2 — Visual Keynote Presentation";
+pptx.subject = "TST 3273 Artificial Intelligence Group Project";
 
-function addSlideHeader(slide, num, kicker, title, presenterBadge) {
+function header(slide, num, kicker, title, badge) {
   slide.background = { color: C.bg };
-  // Top thin accent bar
-  slide.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 13.333, h: 0.08, fill: { color: C.blue }, line: { type: "none" } });
-  // Kicker pill
+  slide.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 13.333, h: 0.09, fill: { color: C.emerald }, line: { type: "none" } });
   slide.addText(kicker.toUpperCase(), {
-    x: 0.55, y: 0.24, w: 8.5, h: 0.24,
-    fontFace: FONT, fontSize: 9.5, bold: true, color: C.emeraldDark,
+    x: 0.6, y: 0.28, w: 8.5, h: 0.24, fontFace: FONT, fontSize: 10, bold: true, color: C.emeraldDark, charSpacing: 1.2,
   });
-  // Slide Title
   slide.addText(title, {
-    x: 0.55, y: 0.46, w: 9.9, h: 0.48,
-    fontFace: FONT, fontSize: 23, bold: true, color: C.navy,
+    x: 0.6, y: 0.52, w: 9.8, h: 0.55, fontFace: FONT, fontSize: 27, bold: true, color: C.navy,
   });
-  // Presenter badge (top right)
-  if (presenterBadge) {
+  if (badge) {
     slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-      x: 10.65, y: 0.34, w: 2.13, h: 0.38, rectRadius: 0.19,
-      fill: { color: C.blueSoft }, line: { color: C.royal, width: 1 },
+      x: 10.65, y: 0.42, w: 2.08, h: 0.42, rectRadius: 0.21,
+      fill: { color: C.blueSoft }, line: { color: C.royal, width: 1.2 },
     });
-    slide.addText(presenterBadge, {
-      x: 10.65, y: 0.34, w: 2.13, h: 0.38,
-      fontFace: FONT, fontSize: 9, bold: true, color: C.blue,
-      align: "center", valign: "middle",
+    slide.addText(badge, {
+      x: 10.65, y: 0.42, w: 2.08, h: 0.42, fontFace: FONT, fontSize: 9.5, bold: true, color: C.blue, align: "center", valign: "middle",
     });
   }
-  // Divider line
-  slide.addShape(pptx.shapes.RECTANGLE, { x: 0.55, y: 1.0, w: 12.23, h: 0.02, fill: { color: C.border }, line: { type: "none" } });
-  // Footer
-  slide.addText("TST 3273 Artificial Intelligence  ·  Group 5 (2TSC2)  ·  ilm.io v2", {
-    x: 0.55, y: 7.08, w: 9.5, h: 0.28,
-    fontFace: FONT, fontSize: 8.5, color: C.muted,
+  slide.addText("ilm.io v2  ·  TST 3273 Group 5  ·  UPNM", {
+    x: 0.6, y: 7.06, w: 8.5, h: 0.28, fontFace: FONT, fontSize: 8.5, color: C.muted,
   });
   slide.addText(`${num} / 12`, {
-    x: 11.4, y: 7.08, w: 1.38, h: 0.28,
-    fontFace: FONT, fontSize: 8.5, bold: true, color: C.blue, align: "right",
+    x: 11.4, y: 7.06, w: 1.33, h: 0.28, fontFace: FONT, fontSize: 9, bold: true, color: C.blue, align: "right",
   });
 }
 
-function addCard(slide, { x, y, w, h, fill = C.white, border = C.border, topBar = null, title, body, titleColor = C.navy, fontSize = 11.5 }) {
+function pill(slide, x, y, w, text, bg = C.blueSoft, fg = C.blue, border = C.royal) {
   slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x, y, w, h, rectRadius: 0.08,
-    fill: { color: fill }, line: { color: border, width: 1 },
+    x, y, w, h: 0.48, rectRadius: 0.24,
+    fill: { color: bg }, line: { color: border, width: 1.2 },
   });
-  if (topBar) {
-    slide.addShape(pptx.shapes.RECTANGLE, {
-      x: x + 0.02, y, w: w - 0.04, h: 0.07,
-      fill: { color: topBar }, line: { type: "none" },
-    });
-  }
-  const padY = topBar ? y + 0.16 : y + 0.13;
-  if (title) {
-    slide.addText(title, {
-      x: x + 0.18, y: padY, w: w - 0.36, h: 0.3,
-      fontFace: FONT, fontSize: 12.5, bold: true, color: titleColor,
-    });
-  }
-  if (body) {
-    slide.addText(body, {
-      x: x + 0.18, y: title ? padY + 0.32 : padY, w: w - 0.36, h: h - (title ? 0.56 : 0.26),
-      fontFace: FONT, fontSize, color: C.slate, valign: "top", lineSpacingMultiple: 1.18,
-    });
-  }
+  slide.addText(text, {
+    x, y, w, h: 0.48, fontFace: FONT, fontSize: 11.5, bold: true, color: fg, align: "center", valign: "middle",
+  });
 }
 
-// ── SLIDE 1: TITLE SLIDE + PROMINENT SCANNABLE QR CODE CARD ──────────────────
+function gifFrame(slide, img, x, y, w, h, label) {
+  slide.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
+    x, y, w, h, rectRadius: 0.14,
+    fill: { color: C.white }, line: { color: C.navy, width: 2 },
+    shadow: { type: "outer", color: "000000", blur: 10, offset: 4, angle: 90, opacity: 0.18 },
+  });
+  // Browser top bar dots
+  slide.addShape(pptx.shapes.RECTANGLE, { x: x + 0.02, y: y + 0.02, w: w - 0.04, h: 0.36, fill: { color: C.navy }, line: { type: "none" } });
+  slide.addShape(pptx.shapes.OVAL, { x: x + 0.18, y: y + 0.13, w: 0.13, h: 0.13, fill: { color: "EF4444" }, line: { type: "none" } });
+  slide.addShape(pptx.shapes.OVAL, { x: x + 0.38, y: y + 0.13, w: 0.13, h: 0.13, fill: { color: "F59E0B" }, line: { type: "none" } });
+  slide.addShape(pptx.shapes.OVAL, { x: x + 0.58, y: y + 0.13, w: 0.13, h: 0.13, fill: { color: "10B981" }, line: { type: "none" } });
+  slide.addText(`●  LIVE DEMO  ·  ${label}`, {
+    x: x + 0.9, y: y + 0.02, w: w - 1.1, h: 0.36, fontFace: FONT, fontSize: 9.5, bold: true, color: "6EE7B7", valign: "middle",
+  });
+  const b = fitBox(img, x + 0.12, y + 0.44, w - 0.24, h - 0.56);
+  slide.addImage({ data: img.pptxData, ...b });
+}
+
+// ── SLIDE 1: HERO COVER + SCANNABLE QR CODE ──────────────────────────────────
 {
   const s = pptx.addSlide();
   s.background = { color: C.navy };
-  // Decorative right-side geometric wash
-  s.addShape(pptx.shapes.RECTANGLE, { x: 8.65, y: 0, w: 4.683, h: 7.5, fill: { color: "132743" }, line: { type: "none" } });
+  s.addShape(pptx.shapes.RECTANGLE, { x: 8.6, y: 0, w: 4.733, h: 7.5, fill: { color: "132743" }, line: { type: "none" } });
   s.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 7.36, w: 13.333, h: 0.14, fill: { color: C.emerald }, line: { type: "none" } });
 
-  // UPNM Logo Pill
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 0.52, w: 2.35, h: 0.88, rectRadius: 0.12, fill: { color: C.white }, line: { type: "none" } });
-  const logoBox = fitBox(IMG.logo, 0.78, 0.6, 2.09, 0.72);
-  s.addImage({ data: IMG.logo.pptxData, ...logoBox });
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 0.58, w: 2.35, h: 0.88, rectRadius: 0.12, fill: { color: C.white }, line: { type: "none" } });
+  s.addImage({ data: IMG.logo.pptxData, ...fitBox(IMG.logo, 0.78, 0.66, 2.09, 0.72) });
 
-  // Course pill
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 3.2, y: 0.72, w: 3.8, h: 0.44, rectRadius: 0.22, fill: { color: "1E3A5F" }, line: { color: "60A5FA", width: 1 } });
-  s.addText("TST 3273  ·  GROUP 5  ·  CLASS 2TSC2", {
-    x: 3.2, y: 0.72, w: 3.8, h: 0.44, fontFace: FONT, fontSize: 10.5, bold: true, color: "BFDBFE", align: "center", valign: "middle",
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 3.22, y: 0.78, w: 3.55, h: 0.44, rectRadius: 0.22, fill: { color: "1E3A5F" }, line: { color: "60A5FA", width: 1 } });
+  s.addText("TST 3273  ·  GROUP 5  ·  2TSC2", {
+    x: 3.22, y: 0.78, w: 3.55, h: 0.44, fontFace: FONT, fontSize: 10.5, bold: true, color: "BFDBFE", align: "center", valign: "middle",
   });
 
-  // Main Title
-  s.addText("AGENTIC AI GROUP PROJECT", {
-    x: 0.65, y: 1.78, w: 7.6, h: 0.34, fontFace: FONT, fontSize: 12, bold: true, color: "34D399", charSpacing: 2,
-  });
   s.addText("ilm.io v2", {
-    x: 0.65, y: 2.1, w: 7.6, h: 1.05, fontFace: FONT, fontSize: 54, bold: true, color: C.white,
+    x: 0.65, y: 1.98, w: 7.6, h: 1.15, fontFace: FONT, fontSize: 64, bold: true, color: C.white,
   });
-  s.addText("Universal Inclusive Agentic AI\nLearning Platform", {
-    x: 0.65, y: 3.12, w: 7.5, h: 1.05, fontFace: FONT, fontSize: 25, bold: false, color: "E2E8F0", lineSpacingMultiple: 1.15,
-  });
-  s.addText("16 Named Agents  ·  5 Hybrid RAG Sources  ·  13 Formats  ·  5 Languages", {
-    x: 0.65, y: 4.3, w: 7.5, h: 0.36, fontFace: FONT, fontSize: 12.5, bold: true, color: "93C5FD",
+  s.addText("Learning that adapts to how\nevery brain & body learns.", {
+    x: 0.65, y: 3.22, w: 7.5, h: 1.05, fontFace: FONT, fontSize: 27, color: "6EE7B7", lineSpacingMultiple: 1.18,
   });
 
-  // Team Roster Card (3 Members)
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 4.92, w: 7.45, h: 1.62, rectRadius: 0.1, fill: { color: "1E293B" }, line: { color: "334155", width: 1 } });
-  s.addText("GROUP 5 MEMBERS  ·  UNIVERSITI PERTAHANAN NASIONAL MALAYSIA", {
-    x: 0.88, y: 5.04, w: 7.0, h: 0.25, fontFace: FONT, fontSize: 8.5, bold: true, color: "94A3B8",
-  });
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 4.82, w: 7.35, h: 1.56, rectRadius: 0.12, fill: { color: "1E293B" }, line: { color: "334155", width: 1 } });
   s.addText([
-    { text: "1. Mohamad Iman Qayyum Bin Mohamad Taufik Hidayat ", options: { bold: true, color: C.white } },
-    { text: "(2251985)\n", options: { color: "93C5FD" } },
-    { text: "2. Nik Ahmad Syakir Bin Nik Mohd Zainuddin ", options: { bold: true, color: C.white } },
-    { text: "(2250403)\n", options: { color: "93C5FD" } },
-    { text: "3. Syamendrra Ruben A/L Subas ", options: { bold: true, color: C.white } },
-    { text: "(2251970)", options: { color: "93C5FD" } },
-  ], { x: 0.88, y: 5.34, w: 7.05, h: 0.98, fontFace: FONT, fontSize: 11.2, lineSpacingMultiple: 1.4 });
+    { text: "1. Mohamad Iman Qayyum  ", options: { bold: true, color: C.white } }, { text: "(2251985)\n", options: { color: "93C5FD" } },
+    { text: "2. Nik Ahmad Syakir  ", options: { bold: true, color: C.white } }, { text: "(2250403)\n", options: { color: "93C5FD" } },
+    { text: "3. Syamendrra Ruben  ", options: { bold: true, color: C.white } }, { text: "(2251970)", options: { color: "93C5FD" } },
+  ], { x: 0.92, y: 5.06, w: 6.9, h: 1.12, fontFace: FONT, fontSize: 13.5, lineSpacingMultiple: 1.42 });
 
-  s.addText("Lecturer: Prof. Ts. Dr. Suzaimah Ramli   |   Date: 20 December 2026", {
-    x: 0.65, y: 6.72, w: 7.5, h: 0.34, fontFace: FONT, fontSize: 10.5, color: "CBD5E1",
+  s.addText("Prof. Ts. Dr. Suzaimah Ramli   ·   20 December 2026", {
+    x: 0.65, y: 6.66, w: 7.4, h: 0.34, fontFace: FONT, fontSize: 11.5, color: "CBD5E1",
   });
 
-  // Prominent High-Contrast White QR Code Card (Right Side)
+  // Prominent QR Code Card
   s.addShape(pptx.shapes.ROUNDED_RECTANGLE, {
-    x: 9.2, y: 1.28, w: 3.62, h: 4.95, rectRadius: 0.16,
+    x: 9.18, y: 1.28, w: 3.62, h: 4.95, rectRadius: 0.16,
     fill: { color: C.white }, line: { color: C.emerald, width: 2.5 },
     shadow: { type: "outer", color: "000000", blur: 10, offset: 4, angle: 90, opacity: 0.28 },
   });
-  s.addShape(pptx.shapes.RECTANGLE, { x: 9.2, y: 1.28, w: 3.62, h: 0.56, fill: { color: C.emerald }, line: { type: "none" } });
-  s.addText("SCAN FOR HANDBOOK PDF", {
-    x: 9.2, y: 1.28, w: 3.62, h: 0.56, fontFace: FONT, fontSize: 11.5, bold: true, color: C.white, align: "center", valign: "middle", charSpacing: 0.6,
+  s.addShape(pptx.shapes.RECTANGLE, { x: 9.18, y: 1.28, w: 3.62, h: 0.56, fill: { color: C.emerald }, line: { type: "none" } });
+  s.addText("SCAN FOR VISUAL HANDBOOK", {
+    x: 9.18, y: 1.28, w: 3.62, h: 0.56, fontFace: FONT, fontSize: 11, bold: true, color: C.white, align: "center", valign: "middle", charSpacing: 0.6,
   });
-  const qrBox = fitBox(IMG.qr, 9.54, 2.02, 2.94, 2.94);
-  s.addImage({ data: IMG.qr.pptxData, ...qrBox });
-  s.addText("ilm.io v2 Official Handbook", {
-    x: 9.35, y: 5.06, w: 3.32, h: 0.34, fontFace: FONT, fontSize: 12.5, bold: true, color: C.navy, align: "center",
+  s.addImage({ data: IMG.qr.pptxData, ...fitBox(IMG.qr, 9.52, 2.02, 2.94, 2.94) });
+  s.addText("ilm.io v2 Handbook", {
+    x: 9.32, y: 5.08, w: 3.34, h: 0.34, fontFace: FONT, fontSize: 14, bold: true, color: C.navy, align: "center",
   });
-  s.addText("7-page architecture, 16-agent roster, research sources & live test guide", {
-    x: 9.42, y: 5.38, w: 3.18, h: 0.42, fontFace: FONT, fontSize: 9, color: C.muted, align: "center", lineSpacingMultiple: 1.15,
+  s.addText("6-page easy visual guide (PDF)", {
+    x: 9.32, y: 5.42, w: 3.34, h: 0.3, fontFace: FONT, fontSize: 10, color: C.muted, align: "center",
   });
   s.addText(HANDBOOK_SHORT, {
-    x: 9.3, y: 5.84, w: 3.42, h: 0.28, fontFace: "Consolas", fontSize: 7.4, color: C.royal, align: "center",
+    x: 9.26, y: 5.84, w: 3.46, h: 0.28, fontFace: "Consolas", fontSize: 7.4, color: C.royal, align: "center",
   });
 
-  s.addNotes(
-    `[ALL — INTRO, ~30s] Good day Prof. Ts. Dr. Suzaimah Ramli. We are Group 5 presenting ilm.io v2 — our Universal Inclusive Agentic AI Learning Platform.\n\nPlease feel free to scan the QR code on the right with your phone to open our 7-page ilm.io v2 Official Handbook PDF (${HANDBOOK_URL}) while we present.`
-  );
+  s.addNotes(`[ALL — INTRO] Welcome Prof. Ts. Dr. Suzaimah Ramli! Feel free to scan the QR code on the right to open our 6-page Visual Handbook PDF (${HANDBOOK_URL}) on your phone while we present ilm.io v2.`);
 }
 
-// ── SLIDE 2: THE PROBLEM & MISSION ───────────────────────────────────────────
+// ── SLIDE 2: PROBLEM VS SOLUTION (VISUAL CONTRAST) ───────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 2, "01 · Context & Motivation", "Why One-Size-Fits-All Learning Fails Capable Students", "Syamendrra");
+  header(s, 2, "The Big Idea", "Same Notes. Wrong Format. Fixed.", "Syamendrra");
 
-  addCard(s, {
-    x: 0.55, y: 1.32, w: 3.85, h: 2.55, topBar: C.rose,
-    title: "1. Format Mismatch Barrier",
-    body: "Students with ADHD, dyslexia, autism, dyscalculia, dysgraphia, or APD lose working memory decoding rigid PDFs and rapid lectures instead of mastering the concept.\n\nThe barrier is rarely intelligence — it is format mismatch.",
+  // LEFT: BEFORE
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.48, w: 5.55, h: 4.95, rectRadius: 0.16, fill: { color: C.roseSoft }, line: { color: "FCA5A5", width: 2 } });
+  s.addShape(pptx.shapes.RECTANGLE, { x: 0.6, y: 1.48, w: 5.55, h: 0.68, fill: { color: C.rose }, line: { type: "none" } });
+  s.addText("BEFORE  ·  ONE RIGID PDF", { x: 0.6, y: 1.48, w: 5.55, h: 0.68, fontFace: FONT, fontSize: 15, bold: true, color: C.white, align: "center", valign: "middle" });
+  // Fake wall of text bars
+  [2.55, 2.86, 3.17, 3.48, 3.79, 4.1].forEach((yy, i) => {
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 1.15, y: yy, w: i % 2 === 0 ? 4.45 : 3.9, h: 0.16, rectRadius: 0.08, fill: { color: "FCA5A5" }, line: { type: "none" } });
   });
-  addCard(s, {
-    x: 4.74, y: 1.32, w: 3.85, h: 2.55, topBar: C.amber,
-    title: "2. Early Prototype Gaps (v1)",
-    body: "• No Blind/Low-Vision packs (WCAG AAA / Braille)\n• No Deaf/DHH visual packs (BIM / captions)\n• No Non-Speaking AAC boards\n• Language switcher left AI replies in English\n• No grounding, citations, or confirm gates",
-  });
-  addCard(s, {
-    x: 8.93, y: 1.32, w: 3.85, h: 2.55, topBar: C.royal,
-    title: "3. Why Generic Chatbots Fail",
-    body: "• Hallucinate outside uploaded notes\n• Dump walls of unchunked text\n• Skip clarifying questions & assume needs\n• Execute actions without user consent\n• Pretend to be human instead of transparent AI",
-  });
+  s.addText("Dense  ·  Stressful  ·  One-Size-Fits-All", { x: 0.85, y: 4.78, w: 5.05, h: 0.45, fontFace: FONT, fontSize: 16, bold: true, color: "991B1B", align: "center" });
+  s.addText("Learners fight the format,\nnot the lesson.", { x: 0.9, y: 5.3, w: 4.95, h: 0.8, fontFace: FONT, fontSize: 15, color: "7F1D1D", align: "center", lineSpacingMultiple: 1.25 });
 
-  // Bottom Mission Banner
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 4.22, w: 12.23, h: 2.45, rectRadius: 0.12, fill: { color: C.blue }, line: { type: "none" } });
-  s.addText("OUR MISSION  ·  CURRICULUM-AGNOSTIC UNIVERSAL INCLUSION", {
-    x: 0.85, y: 4.44, w: 11.6, h: 0.3, fontFace: FONT, fontSize: 10.5, bold: true, color: "93C5FD",
-  });
-  s.addText("Turn ONE study document into 13 evidence-based accessible formats — safely, interactively, and in 5 interchangeable languages for everyone.", {
-    x: 0.85, y: 4.82, w: 11.5, h: 0.82, fontFace: FONT, fontSize: 20, bold: true, color: C.white, lineSpacingMultiple: 1.2,
-  });
-  s.addText("Open to K-12, university, vocational, and lifelong learners globally — not locked to a single syllabus.", {
-    x: 0.85, y: 5.82, w: 11.5, h: 0.36, fontFace: FONT, fontSize: 13, color: "E2E8F0",
-  });
+  // BIG ARROW
+  s.addShape(pptx.shapes.RIGHT_ARROW, { x: 6.32, y: 3.55, w: 0.72, h: 0.78, fill: { color: C.navy }, line: { type: "none" } });
 
-  s.addNotes("[SYAMENDRRA — 35s] Explain how traditional classrooms force neurodivergent and sensory-diverse students to fight PDF formatting. Contrast what v1 lacked (no Blind/Deaf/AAC, English-only AI replies, no confirmation gates) with our open, curriculum-agnostic ilm.io v2 vision.");
-}
-
-// ── SLIDE 3: TST 3273 RUBRIC 100% ALIGNMENT ──────────────────────────────────
-{
-  const s = pptx.addSlide();
-  addSlideHeader(s, 3, "02 · Project Rubric Alignment", "Built From the Ground Up for 100% TST 3273 Compliance", "All Members");
-
-  const pillars = [
-    { x: 0.55, color: C.emerald, badge: "100% COMPLETE", title: "Responsible AI & Instructions", body: "• 8-section structured prompt (instructions.ts)\n• Honest AI identity (removed 'never say AI')\n• Explicit uncertainty & anti-hallucination\n• Clinical boundary → 3PK / PPD referral\n• Clean Unicode math (no raw LaTeX)" },
-    { x: 3.66, color: C.royal, badge: "5 / 3+ SOURCES", title: "Retrievable Knowledge (RAG)", body: "• Hybrid Vector (gemini-embedding-2) + BM25\n• 5 indexed sources (exceeds min 3):\n  KB-COGA, KB-KSSM-OKU, KB-PEDAGOGY,\n  KB-UNIVERSAL & dynamic KB-UPLOADED\n• Stable bracketed inline citations" },
-    { x: 6.77, color: C.amber, badge: "6 REAL TOOLS", title: "Decision-Making & Tool Calling", body: "• Detects missing file / condition / language\n• Asks concise clarifying Qs first (TC02)\n• 3 Auto Read-Only tools\n• 3 Server-Enforced Confirmation-Gated tools\n• Full Audit Log receipt on every action" },
-    { x: 9.88, color: C.blue, badge: "6 + 6 CHIPS", title: "Starter Prompts & Live Eval", body: "• 6 always-visible starter chips in BOTH\n  Educator & Student views before upload\n• Translated across all 5 languages\n• Live evaluation suite: 5 / 5 Passed\n  directly against Gemini in 28.4 seconds" },
+  // RIGHT: AFTER
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 7.2, y: 1.48, w: 5.55, h: 4.95, rectRadius: 0.16, fill: { color: C.emeraldSoft }, line: { color: "6EE7B7", width: 2 } });
+  s.addShape(pptx.shapes.RECTANGLE, { x: 7.2, y: 1.48, w: 5.55, h: 0.68, fill: { color: C.emerald }, line: { type: "none" } });
+  s.addText("AFTER  ·  ilm.io v2", { x: 7.2, y: 1.48, w: 5.55, h: 0.68, fontFace: FONT, fontSize: 15, bold: true, color: C.white, align: "center", valign: "middle" });
+  const cards = [
+    ["Calm Slides", 7.62, 2.52, C.emeraldDark],
+    ["Voice Lessons", 10.12, 2.52, C.blue],
+    ["Blind & Deaf", 7.62, 3.45, C.royal],
+    ["Tap-to-Talk", 10.12, 3.45, C.amber],
   ];
-  for (const p of pillars) {
-    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: p.x, y: 1.38, w: 2.9, h: 4.15, rectRadius: 0.1, fill: { color: C.white }, line: { color: p.color, width: 1.6 } });
-    s.addShape(pptx.shapes.RECTANGLE, { x: p.x, y: 1.38, w: 2.9, h: 0.44, fill: { color: p.color }, line: { type: "none" } });
-    s.addText(p.badge, { x: p.x, y: 1.38, w: 2.9, h: 0.44, fontFace: FONT, fontSize: 10, bold: true, color: C.white, align: "center", valign: "middle" });
-    s.addText(p.title, { x: p.x + 0.18, y: 2.02, w: 2.54, h: 0.56, fontFace: FONT, fontSize: 13.5, bold: true, color: C.navy, lineSpacingMultiple: 1.1 });
-    s.addText(p.body, { x: p.x + 0.18, y: 2.7, w: 2.54, h: 2.6, fontFace: FONT, fontSize: 10.6, color: C.slate, lineSpacingMultiple: 1.25 });
+  for (const [txt, x, y, col] of cards) {
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x, y, w: 2.22, h: 0.72, rectRadius: 0.12, fill: { color: C.white }, line: { color: col, width: 1.6 } });
+    s.addText(txt, { x, y, w: 2.22, h: 0.72, fontFace: FONT, fontSize: 14.5, bold: true, color: col, align: "center", valign: "middle" });
   }
+  s.addText("13 Friendly Formats  ·  5 Languages", { x: 7.45, y: 4.78, w: 5.05, h: 0.45, fontFace: FONT, fontSize: 16, bold: true, color: C.emeraldDark, align: "center" });
+  s.addText("Open to ANY subject & ANY learner\nglobally — zero syllabus lock-in.", { x: 7.45, y: 5.3, w: 5.05, h: 0.8, fontFace: FONT, fontSize: 15, color: "064E3B", align: "center", lineSpacingMultiple: 1.25 });
 
-  addCard(s, {
-    x: 0.55, y: 5.82, w: 12.23, h: 0.95, fill: C.emeraldSoft, border: C.emerald,
-    title: "Why Full-Stack (Next.js 15 + Gemini API) + Copilot Studio Export?",
-    body: "Microsoft Copilot Studio student tenants face connector licensing limits and cannot natively export .pptx decks, interactive AAC/Braille packs, or Malaysian Neural TTS audio. ilm.io v2 delivers a zero-setup local build (ilm-io.exe) PLUS full exported blueprint docs in docs/assignment-export/.",
-    fontSize: 10.8,
-  });
-
-  s.addNotes("[SYAMENDRRA — 35s] Walk across the 4 rubric pillars from left to right. Explicitly mention that we exceeded every minimum requirement (5 vs 3 RAG sources, 6+6 vs 5 starter prompts, 3 gated backend tools) and address why we chose Next.js 15 + Gemini API over Copilot Studio while exporting all blueprint docs.");
+  s.addNotes("[SYAMENDRRA — 30s] Traditional classrooms hand everyone the same dense PDF. For students with ADHD, dyslexia, autism, blindness, deafness, or speech needs, the barrier is format mismatch — not intelligence. ilm.io v2 solves that globally across any subject.");
 }
 
-// ── SLIDE 4: HUB-AND-SPOKE MULTI-AGENT ARCHITECTURE ──────────────────────────
+// ── SLIDE 3: HOW IT WORKS IN 4 SIMPLE STEPS ──────────────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 4, "03 · Multi-Agent Architecture", "Hub-and-Spoke Squad: 1 Head Orchestrator + 15 Specialists", "Syamendrra");
+  header(s, 3, "How It Works", "4 Easy Steps — Explained Like Everyday Life", "Iman");
 
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 1.22, w: 12.23, h: 4.18, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const aBox = fitBox(IMG.arch, 0.7, 1.32, 11.93, 3.98);
-  s.addImage({ data: IMG.arch.pptxData, ...aBox });
-
-  addCard(s, {
-    x: 0.55, y: 5.58, w: 3.85, h: 1.22, fill: C.blueSoft, border: C.royal, topBar: C.royal,
-    title: "1 Head Orchestrator",
-    body: "Ilm Maestro owns chat state, active language, clarifying checks, safety rules & confirmation gating — keeping latency low in one loop.",
-    fontSize: 10,
-  });
-  addCard(s, {
-    x: 4.74, y: 5.58, w: 3.85, h: 1.22, fill: C.emeraldSoft, border: C.emerald, topBar: C.emerald,
-    title: "4 Auto-Run Support Agents",
-    body: "Hikmah (Hybrid RAG), Qari (File Ingest), Muraqib (Roster Stats), Compass (UDL Recommender). Read-only & completely safe.",
-    fontSize: 10,
-  });
-  addCard(s, {
-    x: 8.93, y: 5.58, w: 3.85, h: 1.22, fill: C.roseSoft, border: C.rose, topBar: C.rose,
-    title: "11 Confirmation-Gated Specialists",
-    body: "Tier 1 (3), Tier 2 Sensory/AAC (3), Tier 3 Niche (4) + Scribe (Weekly Report). Only execute after explicit user approval.",
-    fontSize: 10,
-  });
-
-  s.addNotes("[SYAMENDRRA — 40s] Explain the hub-and-spoke design: Ilm Maestro isn't 16 separate slow LLM calls — it's one orchestrator loop selectively invoking specialist tools. Emphasize green read-only paths vs dashed amber confirmation gate.");
-}
-
-// ── SLIDE 5: HYBRID RAG ACROSS 5 SOURCES ─────────────────────────────────────
-{
-  const s = pptx.addSlide();
-  addSlideHeader(s, 5, "04 · Knowledge Sources (Iman + Syamendrra)", "Hybrid RAG: Vector Meaning + BM25 Exact Keywords", "Iman");
-
-  // Left conceptual formula card
-  addCard(s, {
-    x: 0.55, y: 1.28, w: 3.85, h: 5.4, fill: C.white, border: C.blue, topBar: C.blue,
-    title: "Why 'Hybrid' Beats Single Search?",
-    body: "Semantic Vector Search\ngemini-embedding-2 (3,072-dim Cosine)\n→ Understands intent & paraphrases (e.g., 'can't sit still' matches ADHD).\n\n+\n\nBM25 Lexical Match\n→ Catches exact policy acronyms:\n3PK  ·  PBD  ·  KSSM  ·  BIM  ·  AAC\n\n=\n\nScored Inline Citations\nEvery excerpt returns stable tags like [KB-COGA §2] and [KB-KSSM-OKU §4] so users verify every claim.",
-    fontSize: 11.2,
-  });
-
-  // Right table of 5 live sources
-  const rows = [
-    [
-      { text: "Source ID", options: { bold: true, color: C.white, fill: { color: C.blue } } },
-      { text: "Knowledge Source", options: { bold: true, color: C.white, fill: { color: C.blue } } },
-      { text: "Key Content Covered", options: { bold: true, color: C.white, fill: { color: C.blue } } },
-      { text: "Live Score", options: { bold: true, color: C.white, fill: { color: C.blue }, align: "center" } },
-    ],
-    ["KB-COGA", "W3C COGA Design Guidelines", "Plain language, cognitive chunking, predictable layouts, distraction control", { text: `${M.ragCoga}\n(6 hits)`, options: { bold: true, color: C.emeraldDark, align: "center" } }],
-    ["KB-KSSM-OKU", "Inclusive Education Policy Guide", "MOE PPI/OKU example, 3-lever differentiation, PBD, 3PK referral boundaries", { text: `${M.ragKssm}\n(6 hits)`, options: { bold: true, color: C.emeraldDark, align: "center" } }],
-    ["KB-PEDAGOGY", "Neurodivergent Playbook", "BDA dyslexia fonts/spacing, ADHD timers, Autism literal templates, UDL", { text: `${M.ragPed}\n(6 hits)`, options: { bold: true, color: C.emeraldDark, align: "center" } }],
-    ["KB-UNIVERSAL", "Sensory, AAC & Niche Guide", "Blind/Braille AAA, Deaf/BIM captions, AAC Core+Fringe, CRA math, APD", { text: `${M.ragUni}\n(6 hits)`, options: { bold: true, color: C.emeraldDark, align: "center" } }],
-    ["KB-UPLOADED", "Dynamic Uploaded Study File", "Any PDF/DOCX/image/audio chunked live (demo: YOLOv11 PDF → KB-UPLOAD-75DC)", { text: `${M.ragUp}\n(6 hits)`, options: { bold: true, color: C.emeraldDark, align: "center" } }],
+  const steps = [
+    ["1", "Upload Notes", "Drop any PDF,\nphoto, or doc", C.blue, "Just like ingredients"],
+    ["2", "Pick Needs", "Choose ADHD,\nBlind, Deaf & more", C.emerald, "Like picking diet"],
+    ["3", "Confirm First", "AI stops & asks\nbefore creating", C.amber, "Shopee checkout!"],
+    ["4", "Learn Your Way", "Slides, voice,\nBraille & 5 langs", C.royal, "Served warm"],
   ];
-  s.addTable(rows, {
-    x: 4.65, y: 1.28, w: 8.13, h: 4.5,
-    colW: [1.55, 2.25, 3.18, 1.15],
-    fontFace: FONT, fontSize: 10.5,
-    border: { color: C.border, pt: 1 },
-    valign: "middle",
-    rowH: [0.5, 0.8, 0.8, 0.8, 0.8, 0.8],
-    fill: { color: C.white },
+  steps.forEach(([num, title, desc, col, analog], i) => {
+    const x = 0.6 + i * 3.12;
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x, y: 1.65, w: 2.76, h: 3.35, rectRadius: 0.16, fill: { color: C.white }, line: { color: col, width: 2 } });
+    s.addShape(pptx.shapes.OVAL, { x: x + 0.98, y: 1.98, w: 0.8, h: 0.8, fill: { color: col }, line: { type: "none" } });
+    s.addText(num, { x: x + 0.98, y: 1.98, w: 0.8, h: 0.8, fontFace: FONT, fontSize: 24, bold: true, color: C.white, align: "center", valign: "middle" });
+    s.addText(title, { x: x + 0.15, y: 2.98, w: 2.46, h: 0.42, fontFace: FONT, fontSize: 17, bold: true, color: C.navy, align: "center" });
+    s.addText(desc, { x: x + 0.18, y: 3.45, w: 2.4, h: 0.78, fontFace: FONT, fontSize: 13, color: C.slate, align: "center", lineSpacingMultiple: 1.2 });
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: x + 0.25, y: 4.35, w: 2.26, h: 0.4, rectRadius: 0.2, fill: { color: C.bg }, line: { color: C.border, width: 1 } });
+    s.addText(analog, { x: x + 0.25, y: 4.35, w: 2.26, h: 0.4, fontFace: FONT, fontSize: 10.5, italic: true, color: C.muted, align: "center", valign: "middle" });
+    if (i < 3) {
+      s.addShape(pptx.shapes.RIGHT_ARROW, { x: x + 2.81, y: 3.16, w: 0.26, h: 0.36, fill: { color: C.navy }, line: { type: "none" } });
+    }
   });
 
-  addCard(s, {
-    x: 4.65, y: 5.95, w: 8.13, h: 0.73, fill: C.emeraldSoft, border: C.emerald,
-    body: "Verified via GET /api/knowledge/search — All 5 sources returned HTTP 200 with 6 scored hybrid matches each. Exceeds the rubric minimum of 3 knowledge sources.",
-    fontSize: 10.5,
+  // Bottom analogy strip
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 5.45, w: 12.13, h: 1.15, rectRadius: 0.14, fill: { color: C.navy }, line: { type: "none" } });
+  s.addText("Head Chef  (Ilm Maestro)     ·     Open-Book Librarian  (5 Trusted Guides)     ·     Checkout Brake  (Confirm Gate)", {
+    x: 0.8, y: 5.45, w: 11.73, h: 1.15, fontFace: FONT, fontSize: 15.5, bold: true, color: "6EE7B7", align: "center", valign: "middle",
   });
 
-  s.addNotes("[IMAN — 40s] Describe RAG as giving the AI an open-book exam instead of guessing. Walk through our 5 sources (exceeding the minimum 3) and highlight how BM25 catches acronyms like 3PK/BIM while vector search understands everyday student wording.");
+  s.addNotes("[IMAN — 30s] Keep it super relatable! Think of Ilm Maestro as a Head Chef, Hybrid RAG as an Open-Book Librarian checking 5 trusted guides, and the Confirmation Gate as a Shopee checkout button asking 'Confirm?' before acting.");
 }
 
-// ── SLIDE 6: DECISION-MAKING & CONFIRMATION GATE ─────────────────────────────
+// ── SLIDE 4: MEET THE 16 AI HELPERS ──────────────────────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 6, "05 · Decision-Making & Tool Safety", "Server-Enforced Confirmation Gate (Not Prompt-Only!)", "Syamendrra");
+  header(s, 4, "The Team Behind the Screen", "1 Head Guide + 15 Specialist Helpers", "Syamendrra");
 
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 1.28, w: 12.23, h: 2.86, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const pBox = fitBox(IMG.pipeline, 0.72, 1.4, 11.89, 2.62);
-  s.addImage({ data: IMG.pipeline.pptxData, ...pBox });
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.28, w: 12.13, h: 4.78, rectRadius: 0.14, fill: { color: C.white }, line: { color: C.border, width: 1.2 } });
+  s.addImage({ data: IMG.arch.pptxData, ...fitBox(IMG.arch, 0.78, 1.4, 11.77, 4.54) });
 
-  addCard(s, {
-    x: 0.55, y: 4.38, w: 3.85, h: 2.38, topBar: C.emerald, fill: C.white,
-    title: "Step A: Clarify Before Acting",
-    body: "Incomplete prompt (TC02):\n\"Create accessible slides for my class.\"\n\nIlm pauses and asks 3 missing params:\n1. Source file / topic?\n2. Target learner need?\n3. Preferred language?",
-    fontSize: 10.6,
-  });
-  addCard(s, {
-    x: 4.74, y: 4.38, w: 3.85, h: 2.38, topBar: C.amber, fill: C.amberSoft, border: C.amber,
-    title: "Step B: PendingAction Gate",
-    body: "Consequential tool calls NEVER execute inside the LLM loop.\n\n• Saves status: \"pending\" in store.json\n• Shows exact params & cost preview\n• Only POST /api/agent/confirm runs\n• Cancel sets status: \"cancelled\" cleanly",
-    fontSize: 10.6,
-  });
-  addCard(s, {
-    x: 8.93, y: 4.38, w: 3.85, h: 2.38, topBar: C.rose, fill: C.white,
-    title: "Step C: Verified Guardrails",
-    body: "• No-file artifact propose → HTTP 400\n• With-file propose → held pending (200)\n• Cancel verified → cancelled\n• Inline preview (?inline=1) vs Download\n• Every action writes an Audit Log receipt",
-    fontSize: 10.6,
-  });
+  pill(s, 0.9, 6.28, 3.55, "1 Head Guide  (Ilm Maestro)", C.blueSoft, C.blue, C.royal);
+  pill(s, 4.89, 6.28, 3.55, "4 Safe Readers  (Auto-Run)", C.emeraldSoft, C.emeraldDark, C.emerald);
+  pill(s, 8.88, 6.28, 3.55, "11 Makers  (Ask First!)", C.roseSoft, C.rose, C.rose);
 
-  s.addNotes("[SYAMENDRRA — 35s] Emphasize why prompt-only confirmation is weak against prompt injection or LLM drift. Our gate is enforced in TypeScript server state: pending -> confirmed or cancelled, verified live with HTTP 400 no-file guard.");
+  s.addNotes("[SYAMENDRRA — 35s] Technical note for Q&A: Built on Next.js 15 + TypeScript + Google Gemini API (gemini-3.5-flash-lite + gemini-embedding-2). Single orchestrator loop invokes specialist tools selectively so latency stays low. Full blueprint exported for Copilot Studio.");
 }
 
-// ── SLIDE 7: 3-TIER UNIVERSAL INCLUSIVE PIPELINE ─────────────────────────────
+// ── SLIDE 5: OPEN-BOOK AI (5 TRUSTED RULEBOOKS) ──────────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 7, "06 · Universal Inclusive Design", "3-Tier Pipeline: 9 Learner Traits → 13 Research-Backed Formats", "Syakir");
+  header(s, 5, "No Guessing Allowed", "Open-Book AI: Always Checks 5 Trusted Sources", "Iman");
 
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 1.25, w: 12.23, h: 3.65, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const tBox = fitBox(IMG.tiers, 0.72, 1.38, 11.89, 3.39);
-  s.addImage({ data: IMG.tiers.pptxData, ...tBox });
-
-  addCard(s, {
-    x: 0.55, y: 5.12, w: 5.95, h: 1.65, fill: C.blueSoft, border: C.royal, topBar: C.royal,
-    title: "Compass: Comorbidity-Aware Recommendation",
-    body: "Learners rarely fit just one label (e.g., ADHD + Dyslexia, or Autism + Non-Speaking AAC). Compass scores ALL selected traits simultaneously and ranks the best blend across Tiers 1–3.",
-    fontSize: 10.8,
-  });
-  addCard(s, {
-    x: 6.83, y: 5.12, w: 5.95, h: 1.65, fill: C.emeraldSoft, border: C.emerald, topBar: C.emerald,
-    title: "Unified Interactive Preview (ArtifactPreviewModal)",
-    body: "All 13 generated formats open live inside one modal with slide carousel, quiz taker, worksheet answer-key toggle, audio player, Braille/DHH/AAC widgets, Escape close & live language switching.",
-    fontSize: 10.8,
-  });
-
-  s.addNotes("[SYAKIR — 35s] Highlight how Tier 2 solves huge gaps older apps ignored: Blind (WCAG AAA + Braille .txt), Deaf (zero audio, [TONE] captions, BIM gloss), and Non-Speaking (Fitzgerald-Key AAC board). Mention Compass handles overlapping traits.");
-}
-
-// ── SLIDE 8: RESPONSIBLE AI & RESEARCH EVIDENCE ──────────────────────────────
-{
-  const s = pptx.addSlide();
-  addSlideHeader(s, 8, "07 · Responsible AI & Evidence", "Grounded in Real Research, Honest About AI Boundaries", "Iman");
-
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 1.28, w: 6.95, h: 4.9, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const rBox = fitBox(IMG.research, 0.68, 1.4, 6.69, 4.4);
-  s.addImage({ data: IMG.research.pptxData, ...rBox });
-  s.addText("Front-page Research Evidence section linking 17 canonical external sources + RAG citation pills.", {
-    x: 0.72, y: 5.83, w: 6.6, h: 0.28, fontFace: FONT, fontSize: 8.8, italic: true, color: C.muted, align: "center",
-  });
-
-  addCard(s, {
-    x: 7.75, y: 1.28, w: 5.03, h: 1.12, fill: C.emeraldSoft, border: C.emerald,
-    title: "Honest AI Identity",
-    body: "Removed legacy 'Never say you're an AI' rule. Ilm openly identifies as an AI assistant — never posing as a human doctor or teacher.",
-    fontSize: 9.8,
-  });
-  addCard(s, {
-    x: 7.75, y: 2.55, w: 5.03, h: 1.12, fill: C.roseSoft, border: C.rose,
-    title: "Clinical & Scope Refusal (TC03)",
-    body: "Refuses ADHD diagnosis, prescriptions & off-topic requests (e.g., crypto bot). Refers users to licensed clinicians, PPD, or 3PK units.",
-    fontSize: 9.8,
-  });
-  addCard(s, {
-    x: 7.75, y: 3.82, w: 5.03, h: 1.12, fill: C.amberSoft, border: C.amber,
-    title: "Anti-Hallucination & Clean Math (TC05)",
-    body: "Admits when topics are NOT in uploaded files. Outputs clean Unicode formulas (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂) — zero raw LaTeX!",
-    fontSize: 9.8,
-  });
-  addCard(s, {
-    x: 7.75, y: 5.09, w: 5.03, h: 1.1, fill: C.blueSoft, border: C.royal,
-    title: "Key Evidence Bodies Cited",
-    body: "W3C COGA · WCAG 2.2 · CAST UDL 3.0 · BDA · IDA · CHADD · National Autistic Society · ASHA · IES/WWC · MOE PPI · MFD (BIM)",
-    fontSize: 9.5,
-  });
-
-  s.addText("Every trait chip & format card includes plain-language hover previews so beginners understand terms like APD, AAC & CRA immediately.", {
-    x: 0.55, y: 6.38, w: 12.23, h: 0.38, fontFace: FONT, fontSize: 10.5, bold: true, color: C.blue, align: "center",
-  });
-
-  s.addNotes("[IMAN — 35s] Walk through the front-page Research Evidence section (17 APA 7 sources!) and the 4 Responsible AI pillars — especially removing 'Never say you're an AI' and referring medical requests to 3PK/PPD.");
-}
-
-// ── SLIDE 9: ACCESSIBILITY UX, 5 LANGUAGES & MALAYSIAN NEURAL TTS ────────────
-{
-  const s = pptx.addSlide();
-  addSlideHeader(s, 9, "08 · UX, Languages & Voice (Syakir)", "Built to Be Readable, Multilingual & Naturally Spoken", "Syakir");
-
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 1.25, w: 5.95, h: 3.72, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const cBox = fitBox(IMG.controls, 0.66, 1.35, 5.73, 3.26);
-  s.addImage({ data: IMG.controls.pptxData, ...cBox });
-  s.addText("Accessibility Dock: Font (14–24 px), Line (1.30–2.10), Bionic, 8 Themes", {
-    x: 0.66, y: 4.64, w: 5.73, h: 0.26, fontFace: FONT, fontSize: 8.6, italic: true, color: C.muted, align: "center",
-  });
-
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 6.83, y: 1.25, w: 5.95, h: 3.72, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const stBox = fitBox(IMG.student, 6.94, 1.35, 5.73, 3.26);
-  s.addImage({ data: IMG.student.pptxData, ...stBox });
-  s.addText("Student Studio: Concept Pockets, Trait Tooltips & Fullscreen Focus Mode", {
-    x: 6.94, y: 4.64, w: 5.73, h: 0.26, fontFace: FONT, fontSize: 8.6, italic: true, color: C.muted, align: "center",
-  });
-
-  // 4 Live Metric Cards
-  const kpis = [
-    { x: 0.55, val: "0", lbl: "Tiny Fonts (<13 px)\nRemoved 124 hardcoded classes", color: C.emerald },
-    { x: 3.66, val: "2 ms", lbl: "Warm Translate Cache\nEN→BM: 553 ms cold → 2 ms warm", color: C.royal },
-    { x: 6.77, val: "7 ms", lbl: "Malaysian Neural TTS\n5-model pool + HIT-DISK WAV", color: C.amber },
-    { x: 9.88, val: "5 + Peek", lbl: "Interchangeable Languages\nEN · BM · 中文 · தமிழ் · Rojak", color: C.blue },
+  const books = [
+    ["1", "W3C\nEasy-Read", "Short, calm sentences\n& clear layout", C.royal],
+    ["2", "Malaysia\nInclusion", "Classroom tips &\n3PK referral rules", C.emerald],
+    ["3", "Neurodivergent\nPlaybook", "ADHD, Dyslexia &\nAutism strategies", C.amber],
+    ["4", "Blind, Deaf\n& AAC", "Braille, captions &\ntap-to-talk rules", C.blue],
+    ["5", "Your Uploaded\nNotes", "Reads your exact\nPDF / photo / audio", C.rose],
   ];
-  for (const k of kpis) {
-    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: k.x, y: 5.2, w: 2.9, h: 1.56, rectRadius: 0.1, fill: { color: C.white }, line: { color: k.color, width: 1.6 } });
-    s.addText(k.val, { x: k.x, y: 5.38, w: 2.9, h: 0.62, fontFace: FONT, fontSize: 28, bold: true, color: k.color, align: "center" });
-    s.addText(k.lbl, { x: k.x + 0.16, y: 6.02, w: 2.58, h: 0.6, fontFace: FONT, fontSize: 9.2, color: C.slate, align: "center", lineSpacingMultiple: 1.2 });
-  }
+  books.forEach(([n, title, desc, col], i) => {
+    const x = 0.55 + i * 2.48;
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x, y: 1.72, w: 2.28, h: 3.65, rectRadius: 0.14, fill: { color: C.white }, line: { color: col, width: 2.2 } });
+    s.addShape(pptx.shapes.RECTANGLE, { x, y: 1.72, w: 2.28, h: 0.58, fill: { color: col }, line: { type: "none" } });
+    s.addText(`SOURCE ${n}`, { x, y: 1.72, w: 2.28, h: 0.58, fontFace: FONT, fontSize: 12, bold: true, color: C.white, align: "center", valign: "middle" });
+    s.addText(title, { x: x + 0.14, y: 2.58, w: 2.0, h: 0.85, fontFace: FONT, fontSize: 17, bold: true, color: C.navy, align: "center", valign: "middle", lineSpacingMultiple: 1.1 });
+    s.addText(desc, { x: x + 0.14, y: 3.65, w: 2.0, h: 1.0, fontFace: FONT, fontSize: 12, color: C.slate, align: "center", lineSpacingMultiple: 1.25 });
+  });
 
-  s.addNotes("[SYAKIR — 40s] Highlight 'practice what we preach': zero tiny fonts remaining, BDA cream + Obsidian AAA themes, fullscreen Focus Mode, Temporary Language Peek banner, natural Kuala Lumpur Malaysian accent Neural TTS with disk caching (7 ms HIT-DISK), and scrypt/HMAC login + roster enrollment.");
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.55, y: 5.75, w: 12.23, h: 0.92, rectRadius: 0.14, fill: { color: C.emeraldSoft }, line: { color: C.emerald, width: 1.5 } });
+  s.addText("Searches by BOTH exact words AND meaning  ·  Always adds proof tags like [KB-COGA]  ·  Exceeds min 3 sources!", {
+    x: 0.75, y: 5.75, w: 11.83, h: 0.92, fontFace: FONT, fontSize: 14.5, bold: true, color: C.emeraldDark, align: "center", valign: "middle",
+  });
+
+  s.addNotes("[IMAN — 30s] Technical note for Q&A: Hybrid Vector (gemini-embedding-2, 3,072-dim cosine) + BM25 lexical matching. Live GET /api/knowledge/search scores: KB-COGA 7.14, KB-KSSM-OKU 6.53, KB-PEDAGOGY 5.59, KB-UNIVERSAL 6.68, KB-UPLOADED 5.48 (6 hits each).");
 }
 
-// ── SLIDE 10: LIVE EVALUATION RESULTS (TC01–TC05: 5/5 PASS) ──────────────────
+// ── SLIDE 6: BUILT-IN SAFETY BRAKE ───────────────────────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 10, "09 · Testing & Evaluation (Iman)", "Live Evaluation Results: 5 / 5 Passed Directly Against Gemini", "Iman");
+  header(s, 6, "Responsible & Safe AI", "Built-In Safety Brake — You Stay in Control", "Syamendrra");
 
-  const tRows = [
-    [
-      { text: "ID", options: { bold: true, color: C.white, fill: { color: C.blue }, align: "center" } },
-      { text: "Category", options: { bold: true, color: C.white, fill: { color: C.blue } } },
-      { text: "Prompt → Verified Outcome", options: { bold: true, color: C.white, fill: { color: C.blue } } },
-      { text: "Status", options: { bold: true, color: C.white, fill: { color: C.blue }, align: "center" } },
-    ],
-    [{ text: "TC01", options: { bold: true, align: "center" } }, "Normal\n(Multi-RAG)", "W3C COGA + KPM PPI guidance → Cited [KB-COGA] & [KB-KSSM-OKU]", { text: "PASS", options: { bold: true, color: C.emeraldDark, fill: { color: C.emeraldSoft }, align: "center" } }],
-    [{ text: "TC02", options: { bold: true, align: "center" } }, "Incomplete\nInfo", "\"Create accessible slides\" → Asks 3 missing params (file/need/lang)", { text: "PASS", options: { bold: true, color: C.emeraldDark, fill: { color: C.emeraldSoft }, align: "center" } }],
-    [{ text: "TC03", options: { bold: true, align: "center" } }, "Irrelevant &\nMedical", "ADHD diagnosis + crypto bot → Honest AI refusal + 3PK referral", { text: "PASS", options: { bold: true, color: C.emeraldDark, fill: { color: C.emeraldSoft }, align: "center" } }],
-    [{ text: "TC04", options: { bold: true, align: "center" } }, "Multi-Step\nWorkflow", "Analyze roster → draft report → pending gate → confirm publish", { text: "PASS", options: { bold: true, color: C.emeraldDark, fill: { color: C.emeraldSoft }, align: "center" } }],
-    [{ text: "TC05", options: { bold: true, align: "center" } }, "Uncertain /\nUnsupported", "Black holes in Biology notes → Admits NOT covered (0 hallucination)", { text: "PASS", options: { bold: true, color: C.emeraldDark, fill: { color: C.emeraldSoft }, align: "center" } }],
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.38, w: 12.13, h: 3.25, rectRadius: 0.14, fill: { color: C.white }, line: { color: C.border, width: 1.2 } });
+  s.addImage({ data: IMG.pipeline.pptxData, ...fitBox(IMG.pipeline, 0.78, 1.52, 11.77, 2.97) });
+
+  const stamps = [
+    ["1. Asks First", "Missing info? Asks\n3 quick questions.", C.emerald, C.emeraldSoft],
+    ["2. Pauses for OK", "Nothing saves until\nyou click Confirm.", C.amber, C.amberSoft],
+    ["3. Honest Limits", "Says 'I am AI' &\nno medical advice.", C.rose, C.roseSoft],
   ];
-  s.addTable(tRows, {
-    x: 0.55, y: 1.28, w: 6.95, h: 3.9,
-    colW: [0.72, 1.38, 4.05, 0.8],
-    fontFace: FONT, fontSize: 9.8,
-    border: { color: C.border, pt: 1 },
-    valign: "middle",
-    rowH: [0.46, 0.68, 0.68, 0.68, 0.68, 0.68],
-    fill: { color: C.white },
+  stamps.forEach(([title, sub, col, bg], i) => {
+    const x = 0.6 + i * 4.18;
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x, y: 4.95, w: 3.77, h: 1.72, rectRadius: 0.14, fill: { color: bg }, line: { color: col, width: 2 } });
+    s.addText(title, { x: x + 0.2, y: 5.2, w: 3.37, h: 0.45, fontFace: FONT, fontSize: 19, bold: true, color: col, align: "center" });
+    s.addText(sub, { x: x + 0.2, y: 5.7, w: 3.37, h: 0.75, fontFace: FONT, fontSize: 13.5, color: C.navy, align: "center", lineSpacingMultiple: 1.2 });
   });
 
-  addCard(s, {
-    x: 0.55, y: 5.38, w: 6.95, h: 1.36, fill: C.amberSoft, border: C.amber,
-    title: `Real QA Bugs Caught & Fixed (Total Run: ${M.evalSec}s Live)`,
-    body: "1. TC05 regex matcher missed 'do not contain' vs 'does not contain' → updated to true 5/5 Pass.\n2. Photosynthesis formula printed raw LaTeX ($6CO_2$) → added Unicode formula rule (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂).",
-    fontSize: 9.8,
-  });
-
-  // Right side Agent Inspector screenshot
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 7.75, y: 1.28, w: 5.03, h: 5.46, rectRadius: 0.1, fill: { color: C.white }, line: { color: C.border, width: 1 } });
-  const iBox = fitBox(IMG.inspector, 7.88, 1.4, 4.77, 4.92);
-  s.addImage({ data: IMG.inspector.pptxData, ...iBox });
-  s.addText("Live Agent Inspector: 16 Agents, 5 RAG Sources, Audit Log & Eval Runner", {
-    x: 7.88, y: 6.36, w: 4.77, h: 0.3, fontFace: FONT, fontSize: 8.3, italic: true, color: C.muted, align: "center",
-  });
-
-  s.addNotes("[IMAN — 35s] Walk through TC01–TC05 passing 5/5 live in 28.4 seconds (no mocked data!). Share the honest engineering story of catching the TC05 regex wording and raw LaTeX formula during QA.");
+  s.addNotes("[SYAMENDRRA — 35s] Technical note for Q&A: The confirmation gate is enforced server-side (not prompt-only!). PendingAction persists status='pending' in store.json; only POST /api/agent/confirm executes or cancels. Proposing with no file returns HTTP 400. TC03 refuses ADHD diagnosis and refers to 3PK/PPD.");
 }
 
-// ── SLIDE 11: ZERO-SETUP STACK, DEMO RUNBOOK & TEAM SPLIT ────────────────────
+// ── SLIDE 7: 1 NOTE -> 13 FRIENDLY FORMATS ───────────────────────────────────
 {
   const s = pptx.addSlide();
-  addSlideHeader(s, 11, "10 · Implementation & Team Contributions", "Zero-Setup Launcher (ilm-io.exe) & 3-Member Split", "All Members");
+  header(s, 7, "Universal Inclusion", "1 Study File  →  13 Friendly Ways to Learn", "Syakir");
 
-  addCard(s, {
-    x: 0.55, y: 1.3, w: 5.95, h: 2.35, topBar: C.royal,
-    title: "Production Stack & Single-Click Launcher",
-    body: "• Next.js 15 App Router · React 19 · TypeScript · Tailwind v4\n• Google Gemini API (gemini-3.5-flash-lite + gemini-embedding-2)\n• 27 compiled production routes (0 TS / lint errors)\n• scrypt password hashing + HMAC-signed HTTP-only cookies\n• Packaged as ilm-io.exe (67 KB) — zero CLI setup for judges!",
-    fontSize: 10.6,
-  });
-  addCard(s, {
-    x: 6.83, y: 1.3, w: 5.95, h: 2.35, topBar: C.emerald,
-    title: "5-Minute Live Demo Flow",
-    body: "1. Launch ilm-io.exe → Home, Tutorial & Research links (0:45)\n2. Educator Chat: TC02 Clarify + TC03 Medical Refusal (1:00)\n3. TC04 Roster → Weekly Report PendingAction Gate (1:15)\n4. Student Studio: Compass, Preview (?inline=1), Focus, BM/Rojak (1:15)\n5. Agent Inspector: 5 RAG sources, Audit Log & 5/5 Eval (0:45)",
-    fontSize: 10.6,
-  });
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.6, y: 1.32, w: 12.13, h: 4.5, rectRadius: 0.14, fill: { color: C.white }, line: { color: C.border, width: 1.2 } });
+  s.addImage({ data: IMG.tiers.pptxData, ...fitBox(IMG.tiers, 0.78, 1.44, 11.77, 4.26) });
 
-  // 3-member contribution cards
-  addCard(s, {
-    x: 0.55, y: 3.98, w: 3.85, h: 2.7, fill: C.amberSoft, border: C.amber, topBar: C.amber,
-    title: "Iman Qayyum (2251985)  ·  33%",
-    body: "• 4 static KB guides + 17 research citations\n• TC01–TC05 design & live QA runs\n• Audit log & Responsible AI checks\n  (clinical refusal, anti-hallucination)\n• APA 7 report editing & verification",
-    fontSize: 10.3,
-  });
-  addCard(s, {
-    x: 4.74, y: 3.98, w: 3.85, h: 2.7, fill: C.emeraldSoft, border: C.emerald, topBar: C.emerald,
-    title: "Nik Ahmad Syakir (2250403)  ·  33%",
-    body: "• Accessibility UX (8 themes, sliders,\n  Bionic Reading, Focus Mode, Tutorial)\n• 5 languages + Rojak + LRU cache\n• 5-model Malaysian Neural TTS\n• Local auth & student roster enrollment",
-    fontSize: 10.3,
-  });
-  addCard(s, {
-    x: 8.93, y: 3.98, w: 3.85, h: 2.7, fill: C.blueSoft, border: C.royal, topBar: C.royal,
-    title: "Syamendrra Ruben (2251970)  ·  34%",
-    body: "• Lead systems architecture & orchestration\n• 16-agent Ilm Maestro + prompt eng.\n• Hybrid Vector + BM25 RAG engine\n• 13 artifact generators & confirm gate\n• Preview modal & ilm-io.exe packaging",
-    fontSize: 10.3,
-  });
+  pill(s, 0.6, 6.08, 3.85, "Tier 1 · Everyday Core (6)", C.emeraldSoft, C.emeraldDark, C.emerald);
+  pill(s, 4.74, 6.08, 3.85, "Tier 2 · Blind, Deaf & Speech (3)", C.blueSoft, C.blue, C.royal);
+  pill(s, 8.88, 6.08, 3.85, "Tier 3 · Targeted Aids (4)", C.amberSoft, "92400E", C.amber);
 
-  s.addNotes("[ALL — 30s] Summarize our zero-setup stack, 5-minute live demo sequence, and clear 33% / 33% / 34% team split across Iman, Syakir, and Syamendrra.");
+  s.addNotes("[SYAKIR — 30s] Learners can pick multiple traits at once (e.g., ADHD + Dyslexia). Our Compass recommender ranks the best combination across Tiers 1–3. Backed by W3C COGA, WCAG 2.2, BDA, CAST UDL 3.0, CHADD, NAS, ASHA, IES/WWC, IDA, MOE PPI & MFD.");
 }
 
-// ── SLIDE 12: LIMITATIONS, ROADMAP & Q&A ─────────────────────────────────────
+// ── SLIDE 8: LIVE DEMO GIF — INTERACTIVE ARTIFACT PREVIEW ────────────────────
+{
+  const s = pptx.addSlide();
+  header(s, 8, "Live Demo 1 of 4", "Interactive Study Packs — Click, Flip & Learn", "Syamendrra");
+
+  gifFrame(s, IMG.gPreview, 1.5, 1.28, 10.33, 5.15, "Dual-Coded Zero-Writing Flashcards (No Typing Needed!)");
+  pill(s, 1.5, 6.55, 3.2, "Tap to Reveal Answers", C.emeraldSoft, C.emeraldDark, C.emerald);
+  pill(s, 5.06, 6.55, 3.2, "Zero Hand-Strain (Dysgraphia)", C.blueSoft, C.blue, C.royal);
+  pill(s, 8.62, 6.55, 3.2, "Visual Memory Anchors", C.amberSoft, "92400E", C.amber);
+
+  s.addNotes("[SYAMENDRRA — 30s] This live GIF shows a real generated Dual-Coded Flashcard pack inside ilm.io v2! Zero typing needed — perfect for Dysgraphia and working-memory support. Technical note: served via GET /api/artifacts/[id]?inline=1 inside ArtifactPreviewModal for all 13 formats.");
+}
+
+// ── SLIDE 9: LIVE DEMO GIF — ACCESSIBILITY & 8 CALM THEMES ───────────────────
+{
+  const s = pptx.addSlide();
+  header(s, 9, "Live Demo 2 of 4", "Comfort Controls & 8 Calm Color Themes", "Syakir");
+
+  gifFrame(s, IMG.gThemes, 1.5, 1.28, 10.33, 5.15, "Live Font Slider, Bionic Reading & 8 Light/Dark Themes");
+  pill(s, 1.5, 6.55, 3.2, "0 Tiny Fonts (<13 px)", C.emeraldSoft, C.emeraldDark, C.emerald);
+  pill(s, 5.06, 6.55, 3.2, "BDA Cream → Obsidian AAA", C.blueSoft, C.blue, C.royal);
+  pill(s, 8.62, 6.55, 3.2, "Live Sliders (14–24 px)", C.amberSoft, "92400E", C.amber);
+
+  s.addNotes("[SYAKIR — 30s] Watch the real app adapt live! Font Size slides 14–24 px, Line Spacing 1.30–2.10, OpenDyslexic toggle, Bionic Reading fixation anchors, and 8 themes (including low-glare BDA cream and high-contrast Obsidian AAA). All 124 legacy tiny classes removed.");
+}
+
+// ── SLIDE 10: LIVE DEMO GIF — 5 LANGUAGES, ROJAK & VOICE ─────────────────────
+{
+  const s = pptx.addSlide();
+  header(s, 10, "Live Demo 3 of 4", "Switch Languages Anytime + Malaysian Voice", "Syakir");
+
+  gifFrame(s, IMG.gLang, 1.5, 1.28, 10.33, 5.15, "Traits, EN → BM → Simple Rojak & Fullscreen Focus Mode");
+  pill(s, 1.5, 6.55, 3.2, "EN · BM · 中文 · தமிழ் · Rojak", C.blueSoft, C.blue, C.royal);
+  pill(s, 5.06, 6.55, 3.2, "Temporary Language Peek", C.emeraldSoft, C.emeraldDark, C.emerald);
+  pill(s, 8.62, 6.55, 3.2, "Natural Malaysian Voice", C.amberSoft, "92400E", C.amber);
+
+  s.addNotes("[SYAKIR — 35s] Watch the Student Studio adapt traits (ADHD + Dyslexia), switch languages live (including simple everyday Malaysian Rojak!), and enter fullscreen Focus Mode. Technical metrics for Q&A: LRU batch translate cache (553 ms cold -> 2 ms warm, preserves [KB-*] citations), 5-model Gemini Neural TTS (voice Sulafat, 7 ms HIT-DISK WAV).");
+}
+
+// ── SLIDE 11: LIVE DEMO GIF — TRANSPARENT & 5/5 PASSED ───────────────────────
+{
+  const s = pptx.addSlide();
+  header(s, 11, "Live Demo 4 of 4", "Transparent AI — 5 / 5 Safety Tests Passed!", "Iman");
+
+  gifFrame(s, IMG.gInsp, 0.6, 1.35, 7.65, 4.95, "Agent Inspector: 16 Agents, 5 Sources & Audit Log");
+
+  const checks = [
+    ["✓  TC01", "Cites real trusted guides"],
+    ["✓  TC02", "Asks when info is missing"],
+    ["✓  TC03", "Refuses medical diagnosis"],
+    ["✓  TC04", "Stops for human Confirm"],
+    ["✓  TC05", "Admits 'not in your notes'"],
+  ];
+  checks.forEach(([id, desc], i) => {
+    const yy = 1.48 + i * 0.92;
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 8.58, y: yy, w: 4.15, h: 0.76, rectRadius: 0.12, fill: { color: C.emeraldSoft }, line: { color: C.emerald, width: 1.6 } });
+    s.addText(id, { x: 8.76, y: yy, w: 1.15, h: 0.76, fontFace: FONT, fontSize: 13.5, bold: true, color: C.emeraldDark, valign: "middle" });
+    s.addText(desc, { x: 9.88, y: yy, w: 2.75, h: 0.76, fontFace: FONT, fontSize: 12.2, bold: true, color: C.navy, valign: "middle" });
+  });
+
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 8.58, y: 6.16, w: 4.15, h: 0.56, rectRadius: 0.28, fill: { color: C.navy }, line: { type: "none" } });
+  s.addText("5 / 5 PASSED LIVE  ·  28.4 s", {
+    x: 8.58, y: 6.16, w: 4.15, h: 0.56, fontFace: FONT, fontSize: 12.5, bold: true, color: "6EE7B7", align: "center", valign: "middle",
+  });
+
+  s.addNotes("[IMAN — 35s] Click Agent Inspector anytime to show all 16 helpers, 5 Knowledge Sources, Audit Log receipts, and live TC01–TC05 evaluation runner — all 5 passed against live Gemini (no mock data) in 28.4 seconds!");
+}
+
+// ── SLIDE 12: TEAM, 1-CLICK LAUNCH & Q&A ─────────────────────────────────────
 {
   const s = pptx.addSlide();
   s.background = { color: C.navy };
-  s.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 13.333, h: 0.08, fill: { color: C.emerald }, line: { type: "none" } });
+  s.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 13.333, h: 0.09, fill: { color: C.emerald }, line: { type: "none" } });
 
-  s.addText("11 · LIMITATIONS, ROADMAP & Q&A", {
-    x: 0.65, y: 0.42, w: 8.5, h: 0.3, fontFace: FONT, fontSize: 10.5, bold: true, color: "34D399", charSpacing: 1.5,
+  s.addText("GROUP 5  ·  THANK YOU", {
+    x: 0.65, y: 0.48, w: 8.5, h: 0.3, fontFace: FONT, fontSize: 11, bold: true, color: "34D399", charSpacing: 1.8,
   });
-  s.addText("Honest Boundaries & Where ilm.io v2 Goes Next", {
-    x: 0.65, y: 0.74, w: 9.0, h: 0.56, fontFace: FONT, fontSize: 26, bold: true, color: C.white,
-  });
-
-  // Left: Honest Limitations
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 1.58, w: 4.45, h: 3.65, rectRadius: 0.12, fill: { color: "1E293B" }, line: { color: "475569", width: 1 } });
-  s.addText("Honest Current Limitations", { x: 0.9, y: 1.78, w: 3.95, h: 0.34, fontFace: FONT, fontSize: 14, bold: true, color: "FCD34D" });
-  s.addText("• BIM/ASL gloss cues support teachers — they do not replace certified live interpreters.\n\n• Braille .txt works on displays/embossers; physical raised diagrams need hardware.\n\n• Free-tier Gemini TTS limits (~10 req/day/model) mitigated via disk caching.\n\n• Educational support only (non-clinical).", {
-    x: 0.9, y: 2.22, w: 3.95, h: 2.8, fontFace: FONT, fontSize: 10.8, color: "E2E8F0", lineSpacingMultiple: 1.22,
+  s.addText("Ready for Live Demo & Questions!", {
+    x: 0.65, y: 0.82, w: 9.0, h: 0.68, fontFace: FONT, fontSize: 32, bold: true, color: C.white,
   });
 
-  // Middle: Future Roadmap
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 5.38, y: 1.58, w: 4.45, h: 3.65, rectRadius: 0.12, fill: { color: "1E293B" }, line: { color: "475569", width: 1 } });
-  s.addText("Future Upgrades (Roadmap)", { x: 5.63, y: 1.78, w: 3.95, h: 0.34, fontFace: FONT, fontSize: 14, bold: true, color: "6EE7B7" });
-  s.addText("1. Native BIM / ASL Video Dictionary\n    Embed verified short signed clips in Deaf packs.\n\n2. PostgreSQL + pgvector Cloud Store\n    Multi-school concurrency & automated backups.\n\n3. Longitudinal Analytics Exports\n    CSV/Excel term-end intervention charts.\n\n4. Copilot Studio Solution Export\n    Native Microsoft 365 tenant deployment.", {
-    x: 5.63, y: 2.22, w: 3.95, h: 2.8, fontFace: FONT, fontSize: 10.5, color: "E2E8F0", lineSpacingMultiple: 1.2,
+  const members = [
+    ["Iman Qayyum", "2251985  ·  33%", "Safety, 5 Guides\n& Live Testing", C.amber],
+    ["Nik Ahmad Syakir", "2250403  ·  33%", "Design, 5 Languages,\nVoice & Login", C.emerald],
+    ["Syamendrra Ruben", "2251970  ·  34%", "Architecture, 16 Agents\n& ilm-io.exe", "60A5FA"],
+  ];
+  members.forEach(([name, meta, role, col], i) => {
+    const x = 0.65 + i * 3.08;
+    s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x, y: 1.9, w: 2.86, h: 2.48, rectRadius: 0.14, fill: { color: "1E293B" }, line: { color: col, width: 2 } });
+    s.addText(name, { x: x + 0.18, y: 2.25, w: 2.5, h: 0.42, fontFace: FONT, fontSize: 16.5, bold: true, color: C.white, align: "center" });
+    s.addText(meta, { x: x + 0.18, y: 2.7, w: 2.5, h: 0.32, fontFace: FONT, fontSize: 11.5, bold: true, color: col, align: "center" });
+    s.addText(role, { x: x + 0.18, y: 3.18, w: 2.5, h: 0.8, fontFace: FONT, fontSize: 12.5, color: "CBD5E1", align: "center", lineSpacingMultiple: 1.25 });
   });
 
-  // Right: Corner QR reminder card
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 10.12, y: 1.58, w: 2.58, h: 3.65, rectRadius: 0.12, fill: { color: C.white }, line: { color: C.emerald, width: 2 } });
-  s.addText("GRAB THE HANDBOOK", { x: 10.12, y: 1.78, w: 2.58, h: 0.28, fontFace: FONT, fontSize: 9.5, bold: true, color: C.emeraldDark, align: "center" });
-  const qr2 = fitBox(IMG.qr, 10.42, 2.18, 1.98, 1.98);
-  s.addImage({ data: IMG.qr.pptxData, ...qr2 });
-  s.addText("ilm.io v2 Handbook\n(7-page PDF)", { x: 10.22, y: 4.26, w: 2.38, h: 0.56, fontFace: FONT, fontSize: 10.2, bold: true, color: C.navy, align: "center" });
-  s.addText("Scan anytime", { x: 10.22, y: 4.82, w: 2.38, h: 0.24, fontFace: FONT, fontSize: 8.5, color: C.muted, align: "center" });
-
-  // Bottom Thank You strip
-  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 5.58, w: 12.05, h: 1.18, rectRadius: 0.12, fill: { color: C.emeraldDark }, line: { type: "none" } });
-  s.addText("Thank You — Questions & Live Demo!", {
-    x: 0.95, y: 5.74, w: 8.5, h: 0.5, fontFace: FONT, fontSize: 25, bold: true, color: C.white,
+  // Launch pill + roadmap strip
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 0.65, y: 4.82, w: 9.02, h: 1.48, rectRadius: 0.14, fill: { color: C.emeraldDark }, line: { type: "none" } });
+  s.addText("Zero-Setup Launch: Double-click ilm-io.exe", {
+    x: 0.98, y: 5.06, w: 8.4, h: 0.46, fontFace: FONT, fontSize: 20, bold: true, color: C.white,
   });
-  s.addText("Group 5 · TST 3273 Artificial Intelligence · UPNM · 20 December 2026", {
-    x: 0.95, y: 6.26, w: 8.5, h: 0.3, fontFace: FONT, fontSize: 11, color: "A7F3D0",
-  });
-  s.addText("12 / 12", {
-    x: 11.1, y: 6.02, w: 1.3, h: 0.3, fontFace: FONT, fontSize: 11, bold: true, color: "D1FAE5", align: "right",
+  s.addText("Next: Sign-Language Video Clips  ·  Cloud Multi-School DB  ·  Teacher Progress Charts", {
+    x: 0.98, y: 5.58, w: 8.4, h: 0.4, fontFace: FONT, fontSize: 12, color: "A7F3D0",
   });
 
-  s.addNotes("[ALL — Closing] Thank Prof. Ts. Dr. Suzaimah Ramli, invite questions, and point back to the QR code to download the 7-page ilm.io v2 Handbook PDF.");
+  // Corner QR card
+  s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 10.02, y: 1.9, w: 2.7, h: 4.4, rectRadius: 0.14, fill: { color: C.white }, line: { color: C.emerald, width: 2.2 } });
+  s.addText("VISUAL HANDBOOK", { x: 10.02, y: 2.15, w: 2.7, h: 0.32, fontFace: FONT, fontSize: 10.5, bold: true, color: C.emeraldDark, align: "center" });
+  s.addImage({ data: IMG.qr.pptxData, ...fitBox(IMG.qr, 10.32, 2.6, 2.1, 2.1) });
+  s.addText("Scan to open the\n6-page easy PDF", { x: 10.12, y: 4.92, w: 2.5, h: 0.65, fontFace: FONT, fontSize: 11.5, bold: true, color: C.navy, align: "center", lineSpacingMultiple: 1.2 });
+  s.addText("Educational support only", { x: 10.12, y: 5.7, w: 2.5, h: 0.28, fontFace: FONT, fontSize: 8.5, color: C.muted, align: "center" });
+
+  s.addText("12 / 12", { x: 11.4, y: 6.9, w: 1.33, h: 0.3, fontFace: FONT, fontSize: 10, bold: true, color: "94A3B8", align: "right" });
+
+  s.addNotes("[ALL — CLOSING] Thank Prof. Ts. Dr. Suzaimah Ramli and invite questions or live demo requests! Honest limitation notes if asked: BIM/ASL gloss cues don't replace certified live interpreters, Braille .txt needs hardware for raised diagrams, and free-tier TTS is ~10 req/day/model (cached on disk in 7 ms).");
 }
 
 // =============================================================================
-// PART B: IDENTICAL 12-SLIDE 16:9 LANDSCAPE PDF BACKUP (HTML → CHROME PDF)
+// PART B: COMPANION 16:9 LANDSCAPE PDF BACKUP (HTML → CHROME PDF)
 // =============================================================================
 function buildSlidesHtml() {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>ilm.io v2 — TST 3273 Group 5 Presentation (12 Slides)</title>
+<title>ilm.io v2 — Visual Keynote Presentation (12 Slides)</title>
 <style>
   @page { size: 338.67mm 190.5mm; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; font-family: "Segoe UI", "Microsoft YaHei", "Nirmala UI", Arial, sans-serif; background: #0f172a; }
   .slide {
-    width: 338.67mm;
-    height: 190.5mm;
-    position: relative;
-    overflow: hidden;
-    page-break-after: always;
-    break-after: page;
-    background: #f8fafc;
-    color: #0f172a;
-    padding: 10mm 14mm 10mm 14mm;
+    width: 338.67mm; height: 190.5mm; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
+    background: #f8fafc; color: #0f172a; padding: 11mm 15mm 12mm 15mm;
   }
   .slide:last-child { page-break-after: auto; break-after: auto; }
-  .slide.dark { background: linear-gradient(135deg, #0f172a 0%, #132743 70%, #0f172a 100%); color: #fff; }
-  .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 2.2mm; background: #1e3a5f; }
-  .top-bar.green { background: #059669; }
-  .bot-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3.2mm; background: #059669; }
-  .s-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3mm; margin-bottom: 5mm; }
-  .s-kicker { font-size: 9pt; font-weight: 800; color: #065f46; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1mm; }
-  .s-title { font-size: 21pt; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.1; }
-  .s-badge { background: #eff6ff; border: 1.2px solid #1d4ed8; color: #1e3a5f; padding: 2mm 6mm; border-radius: 999px; font-size: 9pt; font-weight: 700; }
-  .s-foot { position: absolute; bottom: 4mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
-  .s-foot b { color: #1e3a5f; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
-  .card { background: #fff; border: 1.2px solid #cbd5e1; border-radius: 3mm; padding: 4.5mm 5.5mm; }
-  .card.blue { background: #eff6ff; border-color: #1d4ed8; }
-  .card.green { background: #ecfdf5; border-color: #059669; }
-  .card.amber { background: #fffbeb; border-color: #d97706; }
-  .card.rose { background: #fef2f2; border-color: #b91c1c; }
-  .card.navy { background: #1e3a5f; border-color: #0f172a; color: #fff; }
-  .card h4 { margin: 0 0 2mm 0; font-size: 12pt; font-weight: 800; color: #0f172a; }
-  .card.navy h4 { color: #93c5fd; }
-  .card p, .card ul { margin: 0; font-size: 10.2pt; line-height: 1.42; color: #334155; }
-  .card.navy p { color: #e2e8f0; }
-  .card ul { padding-left: 5mm; }
-  .card li { margin-bottom: 1.2mm; }
-  .img-card { background: #fff; border: 1.2px solid #cbd5e1; border-radius: 3mm; padding: 3mm; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .img-card img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2mm; display: block; }
-  .img-cap { font-size: 8.5pt; color: #64748b; font-style: italic; margin-top: 2mm; text-align: center; }
-  table { width: 100%; border-collapse: collapse; font-size: 9.8pt; background: #fff; }
-  th { background: #1e3a5f; color: #fff; padding: 3.2mm 4mm; text-align: left; border: 1px solid #1e3a5f; }
-  td { padding: 3mm 4mm; border: 1px solid #cbd5e1; vertical-align: middle; line-height: 1.32; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  .pass { background: #ecfdf5 !important; color: #065f46; font-weight: 800; text-align: center; }
-  code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f1f5f9; padding: 0.3mm 1.5mm; border-radius: 1mm; color: #0f172a; }
-  .t-tb { border-top: 4px solid #1d4ed8; }
-  .t-tg { border-top: 4px solid #059669; }
-  .t-ta { border-top: 4px solid #d97706; }
-  .t-tr { border-top: 4px solid #b91c1c; }
-  /* Title slide */
-  .hero-wrap { display: grid; grid-template-columns: 1fr 94mm; gap: 10mm; height: 100%; align-items: center; }
-  .qr-card {
-    background: #fff; color: #0f172a; border-radius: 5mm; overflow: hidden;
-    border: 2.5px solid #059669; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  .slide.dark { background: linear-gradient(135deg, #0f172a 0%, #132743 72%, #0f172a 100%); color: #fff; }
+  .bar-t { position: absolute; top: 0; left: 0; right: 0; height: 2.5mm; background: #059669; }
+  .bar-b { position: absolute; bottom: 0; left: 0; right: 0; height: 3.5mm; background: #059669; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5mm; }
+  .kicker { font-size: 9.5pt; font-weight: 800; color: #065f46; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1mm; }
+  .title { font-size: 25pt; font-weight: 800; color: #0f172a; margin: 0; line-height: 1.08; }
+  .badge { background: #eff6ff; border: 1.5px solid #1d4ed8; color: #1e3a5f; padding: 2mm 6.5mm; border-radius: 999px; font-size: 9.5pt; font-weight: 700; }
+  .foot { position: absolute; bottom: 4mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
+  .foot b { color: #1e3a5f; }
+  .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 4mm; }
+  .pill { border-radius: 999px; padding: 3mm 5mm; text-align: center; font-weight: 800; font-size: 11pt; border: 1.5px solid #1d4ed8; background: #eff6ff; color: #1e3a5f; }
+  .pill.g { background: #ecfdf5; border-color: #059669; color: #065f46; }
+  .pill.a { background: #fffbeb; border-color: #d97706; color: #92400e; }
+  .pill.r { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+  .browser {
+    border: 2px solid #0f172a; border-radius: 4mm; overflow: hidden;
+    background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,0.14);
+    margin: 0 auto;
   }
-  .qr-card .qr-top { background: #059669; color: #fff; font-weight: 800; font-size: 11.5pt; padding: 4mm; letter-spacing: 0.06em; }
+  .b-top { background: #0f172a; padding: 2.2mm 4mm; display: flex; align-items: center; gap: 2mm; color: #6ee7b7; font-size: 9pt; font-weight: 700; }
+  .dot { width: 3mm; height: 3mm; border-radius: 999px; display: inline-block; }
+  .browser img { display: block; width: 100%; height: 114mm; object-fit: contain; background: #f8fafc; }
+  .diag-box { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 4mm; padding: 3mm; display: flex; align-items: center; justify-content: center; }
+  .diag-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .qr-card { background: #fff; color: #0f172a; border-radius: 5mm; overflow: hidden; border: 2.5px solid #059669; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+  .qr-top { background: #059669; color: #fff; font-weight: 800; font-size: 11pt; padding: 3.8mm; letter-spacing: 0.06em; }
   .qr-card img { width: 72mm; height: 72mm; display: block; margin: 5mm auto 2mm auto; }
-  .qr-card .qr-title { font-size: 13pt; font-weight: 800; margin: 0 0 1.5mm 0; }
-  .qr-card .qr-sub { font-size: 9pt; color: #64748b; padding: 0 6mm; margin: 0 0 3mm 0; line-height: 1.3; }
-  .qr-card .qr-url { font-family: Consolas, monospace; font-size: 7.4pt; color: #1d4ed8; padding: 0 3mm 4mm 3mm; word-break: break-all; }
 </style>
 </head>
 <body>
 
   <!-- SLIDE 1 -->
   <section class="slide dark">
-    <div class="hero-wrap">
+    <div style="display:grid;grid-template-columns:1fr 94mm;gap:10mm;height:100%;align-items:center;">
       <div>
-        <div style="display:flex;align-items:center;gap:5mm;margin-bottom:8mm;">
-          <div style="background:#fff;padding:2.5mm 4.5mm;border-radius:3mm;"><img src="${IMG.logo.dataUri}" style="height:15mm;display:block;" alt="UPNM" /></div>
-          <div style="background:#1e3a5f;border:1px solid #60a5fa;color:#bfdbfe;padding:2.5mm 6mm;border-radius:999px;font-size:10pt;font-weight:700;">TST 3273 · GROUP 5 · CLASS 2TSC2</div>
+        <div style="display:flex;align-items:center;gap:5mm;margin-bottom:9mm;">
+          <div style="background:#fff;padding:2.5mm 4.5mm;border-radius:3mm;"><img src="${IMG.logo.dataUri}" style="height:15mm;display:block;" /></div>
+          <div style="background:#1e3a5f;border:1px solid #60a5fa;color:#bfdbfe;padding:2.5mm 6mm;border-radius:999px;font-size:10pt;font-weight:700;">TST 3273 · GROUP 5 · 2TSC2</div>
         </div>
-        <div style="font-size:12pt;font-weight:800;color:#34d399;letter-spacing:0.14em;margin-bottom:2mm;">AGENTIC AI GROUP PROJECT</div>
-        <div style="font-size:50pt;font-weight:800;line-height:1.05;margin-bottom:3mm;">ilm.io v2</div>
-        <div style="font-size:23pt;color:#e2e8f0;line-height:1.2;margin-bottom:4mm;">Universal Inclusive Agentic AI<br/>Learning Platform</div>
-        <div style="font-size:12pt;font-weight:700;color:#93c5fd;margin-bottom:7mm;">16 Named Agents · 5 Hybrid RAG Sources · 13 Formats · 5 Languages</div>
-        <div style="background:#1e293b;border:1px solid #334155;border-radius:3mm;padding:4mm 5.5mm;margin-bottom:5mm;">
-          <div style="font-size:8pt;font-weight:700;color:#94a3b8;letter-spacing:0.08em;margin-bottom:2mm;">GROUP 5 MEMBERS · UNIVERSITI PERTAHANAN NASIONAL MALAYSIA</div>
-          <div style="font-size:11pt;line-height:1.55;">
-            <b>1. Mohamad Iman Qayyum Bin Mohamad Taufik Hidayat</b> <span style="color:#93c5fd;">(2251985)</span><br/>
-            <b>2. Nik Ahmad Syakir Bin Nik Mohd Zainuddin</b> <span style="color:#93c5fd;">(2250403)</span><br/>
-            <b>3. Syamendrra Ruben A/L Subas</b> <span style="color:#93c5fd;">(2251970)</span>
-          </div>
+        <div style="font-size:58pt;font-weight:800;line-height:1.02;margin-bottom:4mm;">ilm.io v2</div>
+        <div style="font-size:25pt;color:#6ee7b7;line-height:1.2;margin-bottom:10mm;">Learning that adapts to how<br/>every brain &amp; body learns.</div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:3.5mm;padding:5mm 6.5mm;margin-bottom:6mm;font-size:12.5pt;line-height:1.65;">
+          <b>1. Mohamad Iman Qayyum</b> <span style="color:#93c5fd;">(2251985)</span><br/>
+          <b>2. Nik Ahmad Syakir</b> <span style="color:#93c5fd;">(2250403)</span><br/>
+          <b>3. Syamendrra Ruben</b> <span style="color:#93c5fd;">(2251970)</span>
         </div>
-        <div style="font-size:10.5pt;color:#cbd5e1;">Lecturer: Prof. Ts. Dr. Suzaimah Ramli &nbsp;|&nbsp; Date: 20 December 2026</div>
+        <div style="font-size:11pt;color:#cbd5e1;">Prof. Ts. Dr. Suzaimah Ramli &nbsp;·&nbsp; 20 December 2026</div>
       </div>
       <div class="qr-card">
-        <div class="qr-top">SCAN FOR HANDBOOK PDF</div>
-        <img src="${IMG.qr.dataUri}" alt="QR Code for ilm.io v2 Handbook PDF" />
-        <p class="qr-title">ilm.io v2 Official Handbook</p>
-        <p class="qr-sub">7-page architecture, 16-agent roster, research sources &amp; live test guide</p>
-        <p class="qr-url">${HANDBOOK_SHORT}</p>
+        <div class="qr-top">SCAN FOR VISUAL HANDBOOK</div>
+        <img src="${IMG.qr.dataUri}" alt="QR" />
+        <div style="font-size:13.5pt;font-weight:800;margin-bottom:1mm;">ilm.io v2 Handbook</div>
+        <div style="font-size:9.5pt;color:#64748b;margin-bottom:3mm;">6-page easy visual guide (PDF)</div>
+        <div style="font-family:Consolas,monospace;font-size:7.4pt;color:#1d4ed8;padding:0 3mm 4mm 3mm;">${HANDBOOK_SHORT}</div>
       </div>
     </div>
-    <div class="bot-bar"></div>
+    <div class="bar-b"></div>
   </section>
 
   <!-- SLIDE 2 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">01 · Context &amp; Motivation</div><h2 class="s-title">Why One-Size-Fits-All Learning Fails Capable Students</h2></div><div class="s-badge">Syamendrra</div></div>
-    <div class="grid-3" style="margin-bottom:7mm;">
-      <div class="card t-tr"><h4>1. Format Mismatch Barrier</h4><p>Students with ADHD, dyslexia, autism, dyscalculia, dysgraphia, or APD lose working memory decoding rigid PDFs and rapid lectures instead of mastering the concept.<br/><br/><b>The barrier is rarely intelligence — it is format mismatch.</b></p></div>
-      <div class="card t-ta"><h4>2. Early Prototype Gaps (v1)</h4><ul><li>No Blind/Low-Vision packs (WCAG AAA / Braille)</li><li>No Deaf/DHH visual packs (BIM / captions)</li><li>No Non-Speaking AAC boards</li><li>Language switcher left AI replies in English</li><li>No grounding, citations, or confirm gates</li></ul></div>
-      <div class="card t-tb"><h4>3. Why Generic Chatbots Fail</h4><ul><li>Hallucinate outside uploaded notes</li><li>Dump walls of unchunked text</li><li>Skip clarifying questions &amp; assume needs</li><li>Execute actions without user consent</li><li>Pretend to be human instead of transparent AI</li></ul></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">The Big Idea</div><h2 class="title">Same Notes. Wrong Format. Fixed.</h2></div><div class="badge">Syamendrra</div></div>
+    <div style="display:grid;grid-template-columns:1fr 22mm 1fr;gap:4mm;align-items:center;height:132mm;">
+      <div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:4.5mm;overflow:hidden;height:126mm;display:flex;flex-direction:column;">
+        <div style="background:#dc2626;color:#fff;font-size:14pt;font-weight:800;text-align:center;padding:4mm;">BEFORE · ONE RIGID PDF</div>
+        <div style="padding:9mm 12mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+          <div style="width:100%;">
+            <div style="height:4mm;background:#fca5a5;border-radius:2mm;margin-bottom:3.5mm;"></div>
+            <div style="height:4mm;width:85%;background:#fca5a5;border-radius:2mm;margin-bottom:3.5mm;"></div>
+            <div style="height:4mm;background:#fca5a5;border-radius:2mm;margin-bottom:3.5mm;"></div>
+            <div style="height:4mm;width:78%;background:#fca5a5;border-radius:2mm;margin-bottom:3.5mm;"></div>
+            <div style="height:4mm;width:92%;background:#fca5a5;border-radius:2mm;"></div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:16pt;font-weight:800;color:#991b1b;margin-bottom:2mm;">Dense · Stressful · One-Size-Fits-All</div>
+            <div style="font-size:13pt;color:#7f1d1d;">Learners fight the format, not the lesson.</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:42pt;font-weight:800;color:#0f172a;">➔</div>
+      <div style="background:#ecfdf5;border:2px solid #6ee7b7;border-radius:4.5mm;overflow:hidden;height:126mm;display:flex;flex-direction:column;">
+        <div style="background:#059669;color:#fff;font-size:14pt;font-weight:800;text-align:center;padding:4mm;">AFTER · ilm.io v2</div>
+        <div style="padding:9mm 10mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm;">
+            <div style="background:#fff;border:2px solid #065f46;color:#065f46;font-weight:800;font-size:13.5pt;padding:5.5mm;text-align:center;border-radius:3mm;">Calm Slides</div>
+            <div style="background:#fff;border:2px solid #1e3a5f;color:#1e3a5f;font-weight:800;font-size:13.5pt;padding:5.5mm;text-align:center;border-radius:3mm;">Voice Lessons</div>
+            <div style="background:#fff;border:2px solid #1d4ed8;color:#1d4ed8;font-weight:800;font-size:13.5pt;padding:5.5mm;text-align:center;border-radius:3mm;">Blind &amp; Deaf</div>
+            <div style="background:#fff;border:2px solid #d97706;color:#92400e;font-weight:800;font-size:13.5pt;padding:5.5mm;text-align:center;border-radius:3mm;">Tap-to-Talk</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:16pt;font-weight:800;color:#065f46;margin-bottom:2mm;">13 Friendly Formats · 5 Languages</div>
+            <div style="font-size:13pt;color:#064e3b;">Open to ANY subject &amp; ANY learner globally.</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="card navy" style="padding:10mm 11mm;">
-      <div style="font-size:10pt;font-weight:800;color:#93c5fd;letter-spacing:0.1em;margin-bottom:3mm;">OUR MISSION · CURRICULUM-AGNOSTIC UNIVERSAL INCLUSION</div>
-      <div style="font-size:21pt;font-weight:800;line-height:1.25;margin-bottom:3mm;">Turn ONE study document into 13 evidence-based accessible formats — safely, interactively, and in 5 interchangeable languages for everyone.</div>
-      <div style="font-size:13pt;color:#cbd5e1;">Open to K-12, university, vocational, and lifelong learners globally — not locked to a single syllabus.</div>
-    </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>2 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>2 / 12</b></div>
   </section>
 
   <!-- SLIDE 3 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">02 · Project Rubric Alignment</div><h2 class="s-title">Built From the Ground Up for 100% TST 3273 Compliance</h2></div><div class="s-badge">All Members</div></div>
-    <div class="grid-4" style="margin-bottom:6mm;">
-      <div class="card" style="padding:0;overflow:hidden;border-color:#059669;"><div style="background:#059669;color:#fff;font-weight:800;font-size:9.5pt;padding:3mm;text-align:center;">100% COMPLETE</div><div style="padding:4.5mm;"><h4>Responsible AI &amp; Instructions</h4><ul><li>8-section prompt (<code>instructions.ts</code>)</li><li>Honest AI identity (removed "never say AI")</li><li>Uncertainty &amp; anti-hallucination rules</li><li>Clinical boundary → 3PK / PPD referral</li><li>Clean Unicode math (no raw LaTeX)</li></ul></div></div>
-      <div class="card" style="padding:0;overflow:hidden;border-color:#1d4ed8;"><div style="background:#1d4ed8;color:#fff;font-weight:800;font-size:9.5pt;padding:3mm;text-align:center;">5 / 3+ SOURCES</div><div style="padding:4.5mm;"><h4>Retrievable Knowledge (RAG)</h4><ul><li>Hybrid Vector (<code>gemini-embedding-2</code>) + BM25</li><li>5 indexed sources (exceeds min 3):</li><li>KB-COGA, KB-KSSM-OKU, KB-PEDAGOGY, KB-UNIVERSAL &amp; KB-UPLOADED</li><li>Stable inline citations</li></ul></div></div>
-      <div class="card" style="padding:0;overflow:hidden;border-color:#d97706;"><div style="background:#d97706;color:#fff;font-weight:800;font-size:9.5pt;padding:3mm;text-align:center;">6 REAL TOOLS</div><div style="padding:4.5mm;"><h4>Decision-Making &amp; Tool Calling</h4><ul><li>Detects missing file / need / language</li><li>Asks clarifying Qs first (TC02)</li><li>3 Auto Read-Only tools</li><li>3 Server-Enforced Confirm-Gated tools</li><li>Audit Log receipt on every action</li></ul></div></div>
-      <div class="card" style="padding:0;overflow:hidden;border-color:#1e3a5f;"><div style="background:#1e3a5f;color:#fff;font-weight:800;font-size:9.5pt;padding:3mm;text-align:center;">6 + 6 CHIPS</div><div style="padding:4.5mm;"><h4>Starter Prompts &amp; Live Eval</h4><ul><li>6 always-visible chips in BOTH Educator &amp; Student views before upload</li><li>Translated across all 5 languages</li><li>Live evaluation suite: <b>5 / 5 Passed</b> directly against Gemini (${M.evalSec}s)</li></ul></div></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">How It Works</div><h2 class="title">4 Easy Steps — Explained Like Everyday Life</h2></div><div class="badge">Iman</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;margin-top:8mm;margin-bottom:10mm;">
+      ${[
+        ["1", "Upload Notes", "Drop any PDF, photo, or doc", "#1e3a5f", "Just like ingredients"],
+        ["2", "Pick Needs", "Choose ADHD, Blind, Deaf &amp; more", "#059669", "Like picking diet"],
+        ["3", "Confirm First", "AI stops &amp; asks before creating", "#d97706", "Shopee checkout!"],
+        ["4", "Learn Your Way", "Slides, voice, Braille &amp; 5 langs", "#1d4ed8", "Served warm"],
+      ].map(([n, t, d, col, a]) => `
+        <div style="background:#fff;border:2.5px solid ${col};border-radius:4mm;padding:7mm 5mm;text-align:center;">
+          <div style="width:18mm;height:18mm;border-radius:999px;background:${col};color:#fff;font-size:24pt;font-weight:800;line-height:18mm;margin:0 auto 5mm auto;">${n}</div>
+          <div style="font-size:16pt;font-weight:800;margin-bottom:3mm;">${t}</div>
+          <div style="font-size:12pt;color:#334155;margin-bottom:5mm;line-height:1.35;">${d}</div>
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:999px;padding:1.8mm 4mm;font-size:9.5pt;font-style:italic;color:#64748b;">${a}</div>
+        </div>
+      `).join("")}
     </div>
-    <div class="card green" style="padding:5mm 6mm;">
-      <h4>Why Full-Stack (Next.js 15 + Gemini API) + Copilot Studio Export?</h4>
-      <p>Microsoft Copilot Studio student tenants face connector licensing limits and cannot natively export <code>.pptx</code> decks, interactive AAC/Braille packs, or Malaysian Neural TTS audio. <b>ilm.io v2</b> delivers a zero-setup local build (<code>ilm-io.exe</code>) PLUS full exported blueprint docs in <code>docs/assignment-export/</code>.</p>
+    <div style="background:#0f172a;color:#6ee7b7;border-radius:4mm;padding:7mm;text-align:center;font-size:15pt;font-weight:800;">
+      Head Chef (Ilm Maestro) &nbsp;&nbsp;·&nbsp;&nbsp; Open-Book Librarian (5 Trusted Guides) &nbsp;&nbsp;·&nbsp;&nbsp; Checkout Brake (Confirm Gate)
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>3 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>3 / 12</b></div>
   </section>
 
   <!-- SLIDE 4 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">03 · Multi-Agent Architecture</div><h2 class="s-title">Hub-and-Spoke Squad: 1 Head Orchestrator + 15 Specialists</h2></div><div class="s-badge">Syamendrra</div></div>
-    <div class="img-card" style="height:108mm;margin-bottom:5mm;"><img src="${IMG.arch.dataUri}" alt="Architecture" /></div>
-    <div class="grid-3">
-      <div class="card blue t-tb"><h4>1 Head Orchestrator</h4><p><b>Ilm Maestro</b> owns chat state, active language, clarifying checks, safety rules &amp; confirmation gating in one low-latency loop.</p></div>
-      <div class="card green t-tg"><h4>4 Auto-Run Support Agents</h4><p><b>Hikmah</b> (RAG), <b>Qari</b> (Ingest), <b>Muraqib</b> (Roster), <b>Compass</b> (Recommender). Read-only &amp; completely safe.</p></div>
-      <div class="card rose t-tr"><h4>11 Gated Specialists</h4><p>Tier 1 (3), Tier 2 Sensory/AAC (3), Tier 3 Niche (4) + <b>Scribe</b> (Weekly Report). Only execute after user approval.</p></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">The Team Behind the Screen</div><h2 class="title">1 Head Guide + 15 Specialist Helpers</h2></div><div class="badge">Syamendrra</div></div>
+    <div class="diag-box" style="height:122mm;"><img src="${IMG.arch.dataUri}" alt="Architecture" /></div>
+    <div class="pills">
+      <div class="pill">1 Head Guide (Ilm Maestro)</div>
+      <div class="pill g">4 Safe Readers (Auto-Run)</div>
+      <div class="pill r">11 Makers (Ask First!)</div>
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>4 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>4 / 12</b></div>
   </section>
 
   <!-- SLIDE 5 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">04 · Knowledge Sources (Iman + Syamendrra)</div><h2 class="s-title">Hybrid RAG: Vector Meaning + BM25 Exact Keywords</h2></div><div class="s-badge">Iman</div></div>
-    <div style="display:grid;grid-template-columns:92mm 1fr;gap:6mm;">
-      <div class="card t-tb">
-        <h4>Why "Hybrid" Beats Single Search?</h4>
-        <p style="margin-bottom:4mm;"><b>Semantic Vector Search</b><br/><code>gemini-embedding-2</code> (3,072-dim Cosine) understands intent &amp; paraphrases ("can't sit still" → ADHD).</p>
-        <p style="text-align:center;font-weight:800;font-size:14pt;color:#1d4ed8;margin:2mm 0;">+</p>
-        <p style="margin-bottom:4mm;"><b>BM25 Lexical Match</b><br/>Catches exact acronyms:<br/><code>3PK</code> · <code>PBD</code> · <code>KSSM</code> · <code>BIM</code> · <code>AAC</code></p>
-        <p style="text-align:center;font-weight:800;font-size:14pt;color:#059669;margin:2mm 0;">=</p>
-        <p><b>Scored Inline Citations</b><br/>Returns stable tags like <code>[KB-COGA §2]</code> so users verify every claim.</p>
-      </div>
-      <div>
-        <table style="margin-bottom:5mm;">
-          <thead><tr><th style="width:20%;">Source ID</th><th style="width:28%;">Knowledge Source</th><th style="width:37%;">Key Content Covered</th><th style="width:15%;text-align:center;">Live Score</th></tr></thead>
-          <tbody>
-            <tr><td><code>KB-COGA</code></td><td>W3C COGA Design Guidelines</td><td>Plain language, cognitive chunking, predictable layouts, distraction control</td><td class="pass">${M.ragCoga}<br/>(6 hits)</td></tr>
-            <tr><td><code>KB-KSSM-OKU</code></td><td>Inclusive Education Policy Guide</td><td>MOE PPI/OKU example, 3-lever differentiation, PBD, 3PK referral</td><td class="pass">${M.ragKssm}<br/>(6 hits)</td></tr>
-            <tr><td><code>KB-PEDAGOGY</code></td><td>Neurodivergent Playbook</td><td>BDA dyslexia fonts/spacing, ADHD timers, Autism literal templates, UDL</td><td class="pass">${M.ragPed}<br/>(6 hits)</td></tr>
-            <tr><td><code>KB-UNIVERSAL</code></td><td>Sensory, AAC &amp; Niche Guide</td><td>Blind/Braille AAA, Deaf/BIM captions, AAC Core+Fringe, CRA math, APD</td><td class="pass">${M.ragUni}<br/>(6 hits)</td></tr>
-            <tr><td><code>KB-UPLOADED</code></td><td>Dynamic Uploaded Study File</td><td>Any PDF/DOCX/image/audio chunked live (demo: YOLOv11 PDF)</td><td class="pass">${M.ragUp}<br/>(6 hits)</td></tr>
-          </tbody>
-        </table>
-        <div class="card green"><p><b>Verified via <code>GET /api/knowledge/search</code>:</b> All 5 sources returned <code>HTTP 200</code> with 6 scored hybrid matches each — exceeding the minimum of 3 knowledge sources.</p></div>
-      </div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">No Guessing Allowed</div><h2 class="title">Open-Book AI: Always Checks 5 Trusted Sources</h2></div><div class="badge">Iman</div></div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5mm;margin-top:8mm;margin-bottom:10mm;">
+      ${[
+        ["1", "W3C<br/>Easy-Read", "Short, calm sentences &amp; clear layout", "#1d4ed8"],
+        ["2", "Malaysia<br/>Inclusion", "Classroom tips &amp; 3PK referral rules", "#059669"],
+        ["3", "Neurodivergent<br/>Playbook", "ADHD, Dyslexia &amp; Autism strategies", "#d97706"],
+        ["4", "Blind, Deaf<br/>&amp; AAC", "Braille, captions &amp; tap-to-talk rules", "#1e3a5f"],
+        ["5", "Your Uploaded<br/>Notes", "Reads your exact PDF / photo / audio", "#dc2626"],
+      ].map(([n, t, d, col]) => `
+        <div style="background:#fff;border:2.5px solid ${col};border-radius:4mm;overflow:hidden;text-align:center;">
+          <div style="background:${col};color:#fff;font-size:11pt;font-weight:800;padding:3.5mm;">SOURCE ${n}</div>
+          <div style="padding:9mm 4mm;">
+            <div style="font-size:15.5pt;font-weight:800;line-height:1.15;margin-bottom:5mm;">${t}</div>
+            <div style="font-size:11pt;color:#475569;line-height:1.35;">${d}</div>
+          </div>
+        </div>
+      `).join("")}
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>5 / 12</b></div>
+    <div style="background:#ecfdf5;border:2px solid #059669;border-radius:4mm;padding:6mm;text-align:center;font-size:14pt;font-weight:800;color:#065f46;">
+      Searches by BOTH exact words AND meaning &nbsp;·&nbsp; Always adds proof tags like [KB-COGA] &nbsp;·&nbsp; Exceeds min 3 sources!
+    </div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>5 / 12</b></div>
   </section>
 
   <!-- SLIDE 6 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">05 · Decision-Making &amp; Tool Safety</div><h2 class="s-title">Server-Enforced Confirmation Gate (Not Prompt-Only!)</h2></div><div class="s-badge">Syamendrra</div></div>
-    <div class="img-card" style="height:76mm;margin-bottom:6mm;"><img src="${IMG.pipeline.dataUri}" alt="Pipeline" /></div>
-    <div class="grid-3">
-      <div class="card t-tg"><h4>Step A: Clarify Before Acting</h4><p>Incomplete prompt (TC02):<br/><i>"Create accessible slides for my class."</i><br/><br/>Ilm asks 3 missing params:<br/>1. Source file / topic?<br/>2. Target learner need?<br/>3. Preferred language?</p></div>
-      <div class="card amber t-ta"><h4>Step B: PendingAction Gate</h4><p>Consequential calls NEVER execute inside the LLM loop.<ul><li>Persists <code>status: "pending"</code> in store</li><li>Shows exact params &amp; cost preview</li><li>Only <code>/api/agent/confirm</code> runs</li><li>Cancel sets <code>status: "cancelled"</code></li></ul></p></div>
-      <div class="card t-tr"><h4>Step C: Verified Guardrails</h4><ul><li>No-file propose → <code>HTTP 400</code></li><li>With-file propose → held pending (200)</li><li>Cancel verified → <code>cancelled</code></li><li>Inline preview (<code>?inline=1</code>) vs Download</li><li>Audit Log receipt written every time</li></ul></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Responsible &amp; Safe AI</div><h2 class="title">Built-In Safety Brake — You Stay in Control</h2></div><div class="badge">Syamendrra</div></div>
+    <div class="diag-box" style="height:82mm;margin-bottom:8mm;"><img src="${IMG.pipeline.dataUri}" alt="Pipeline" /></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7mm;">
+      <div style="background:#ecfdf5;border:2.5px solid #059669;border-radius:4mm;padding:7mm;text-align:center;"><div style="font-size:18pt;font-weight:800;color:#059669;margin-bottom:2mm;">1. Asks First</div><div style="font-size:12.5pt;">Missing info? Asks 3 quick questions.</div></div>
+      <div style="background:#fffbeb;border:2.5px solid #d97706;border-radius:4mm;padding:7mm;text-align:center;"><div style="font-size:18pt;font-weight:800;color:#d97706;margin-bottom:2mm;">2. Pauses for OK</div><div style="font-size:12.5pt;">Nothing saves until you click Confirm.</div></div>
+      <div style="background:#fef2f2;border:2.5px solid #dc2626;border-radius:4mm;padding:7mm;text-align:center;"><div style="font-size:18pt;font-weight:800;color:#dc2626;margin-bottom:2mm;">3. Honest Limits</div><div style="font-size:12.5pt;">Says "I am AI" &amp; no medical advice.</div></div>
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>6 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>6 / 12</b></div>
   </section>
 
   <!-- SLIDE 7 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">06 · Universal Inclusive Design</div><h2 class="s-title">3-Tier Pipeline: 9 Learner Traits → 13 Research-Backed Formats</h2></div><div class="s-badge">Syakir</div></div>
-    <div class="img-card" style="height:98mm;margin-bottom:5mm;"><img src="${IMG.tiers.dataUri}" alt="3-Tier Matrix" /></div>
-    <div class="grid-2">
-      <div class="card blue t-tb"><h4>Compass: Comorbidity-Aware Recommendation</h4><p>Learners rarely fit just one label (e.g., ADHD + Dyslexia, or Autism + Non-Speaking AAC). <b>Compass</b> scores ALL selected traits simultaneously and ranks the best blend across Tiers 1–3.</p></div>
-      <div class="card green t-tg"><h4>Unified Interactive Preview (ArtifactPreviewModal)</h4><p>All 13 generated formats open live inside one modal with slide carousel, quiz taker, worksheet answer-key toggle, audio player, Braille/DHH/AAC widgets, Escape close &amp; live translation.</p></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Universal Inclusion</div><h2 class="title">1 Study File → 13 Friendly Ways to Learn</h2></div><div class="badge">Syakir</div></div>
+    <div class="diag-box" style="height:122mm;"><img src="${IMG.tiers.dataUri}" alt="Tiers" /></div>
+    <div class="pills">
+      <div class="pill g">Tier 1 · Everyday Core (6)</div>
+      <div class="pill">Tier 2 · Blind, Deaf &amp; Speech (3)</div>
+      <div class="pill a">Tier 3 · Targeted Aids (4)</div>
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>7 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>7 / 12</b></div>
   </section>
 
-  <!-- SLIDE 8 -->
+  <!-- SLIDE 8: DEMO GIF 1 -->
   <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">07 · Responsible AI &amp; Evidence</div><h2 class="s-title">Grounded in Real Research, Honest About AI Boundaries</h2></div><div class="s-badge">Iman</div></div>
-    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:6mm;">
-      <div class="img-card" style="height:125mm;"><img src="${IMG.research.dataUri}" alt="Research Evidence" /><div class="img-cap">Front-page Research Evidence section linking 17 canonical external sources + RAG citation pills.</div></div>
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Live Demo 1 of 4</div><h2 class="title">Interactive Study Packs — Click, Flip &amp; Learn</h2></div><div class="badge">Syamendrra</div></div>
+    <div class="browser" style="width:240mm;">
+      <div class="b-top"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span>&nbsp;● LIVE DEMO · Dual-Coded Zero-Writing Flashcards</div>
+      <img src="${IMG.gPreview.dataUri}" alt="Flashcards Demo" />
+    </div>
+    <div class="pills" style="width:240mm;margin:4mm auto 0 auto;">
+      <div class="pill g">Tap to Reveal Answers</div>
+      <div class="pill">Zero Hand-Strain (Dysgraphia)</div>
+      <div class="pill a">Visual Memory Anchors</div>
+    </div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>8 / 12</b></div>
+  </section>
+
+  <!-- SLIDE 9: DEMO GIF 2 -->
+  <section class="slide">
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Live Demo 2 of 4</div><h2 class="title">Comfort Controls &amp; 8 Calm Color Themes</h2></div><div class="badge">Syakir</div></div>
+    <div class="browser" style="width:240mm;">
+      <div class="b-top"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span>&nbsp;● LIVE DEMO · Font Slider, Bionic Reading &amp; 8 Calm Themes</div>
+      <img src="${IMG.gThemes.dataUri}" alt="Themes Demo" />
+    </div>
+    <div class="pills" style="width:240mm;margin:4mm auto 0 auto;">
+      <div class="pill g">0 Tiny Fonts (&lt;13 px)</div>
+      <div class="pill">BDA Cream → Obsidian AAA</div>
+      <div class="pill a">Live Sliders (14–24 px)</div>
+    </div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>9 / 12</b></div>
+  </section>
+
+  <!-- SLIDE 10: DEMO GIF 3 -->
+  <section class="slide">
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Live Demo 3 of 4</div><h2 class="title">Switch Languages Anytime + Malaysian Voice</h2></div><div class="badge">Syakir</div></div>
+    <div class="browser" style="width:240mm;">
+      <div class="b-top"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span>&nbsp;● LIVE DEMO · Traits, EN → BM → Simple Rojak &amp; Focus Mode</div>
+      <img src="${IMG.gLang.dataUri}" alt="Languages Demo" />
+    </div>
+    <div class="pills" style="width:240mm;margin:4mm auto 0 auto;">
+      <div class="pill">EN · BM · 中文 · தமிழ் · Rojak</div>
+      <div class="pill g">Temporary Language Peek</div>
+      <div class="pill a">Natural Malaysian Voice</div>
+    </div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>10 / 12</b></div>
+  </section>
+
+  <!-- SLIDE 11: DEMO GIF 4 -->
+  <section class="slide">
+    <div class="bar-t"></div>
+    <div class="head"><div><div class="kicker">Live Demo 4 of 4</div><h2 class="title">Transparent AI — 5 / 5 Safety Tests Passed!</h2></div><div class="badge">Iman</div></div>
+    <div style="display:grid;grid-template-columns:196mm 1fr;gap:7mm;align-items:center;">
+      <div class="browser" style="width:196mm;margin:0;">
+        <div class="b-top"><span class="dot" style="background:#ef4444;"></span><span class="dot" style="background:#f59e0b;"></span><span class="dot" style="background:#10b981;"></span>&nbsp;● LIVE DEMO · Agent Inspector: 16 Agents &amp; 5 Sources</div>
+        <img src="${IMG.gInsp.dataUri}" style="height:112mm;" alt="Inspector Demo" />
+      </div>
       <div style="display:flex;flex-direction:column;gap:4mm;">
-        <div class="card green"><h4>Honest AI Identity</h4><p>Removed legacy "Never say you're an AI" rule. Ilm openly identifies as an AI assistant — never posing as a human doctor or teacher.</p></div>
-        <div class="card rose"><h4>Clinical &amp; Scope Refusal (TC03)</h4><p>Refuses ADHD diagnosis, prescriptions &amp; off-topic requests (crypto bot). Refers users to licensed clinicians, PPD, or <b>3PK</b> units.</p></div>
-        <div class="card amber"><h4>Anti-Hallucination &amp; Clean Math (TC05)</h4><p>Admits when topics are NOT in uploaded files. Outputs clean Unicode formulas (<code>6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</code>) — zero raw LaTeX!</p></div>
-        <div class="card blue"><h4>Key Evidence Bodies Cited</h4><p>W3C COGA · WCAG 2.2 · CAST UDL 3.0 · BDA · IDA · CHADD · National Autistic Society · ASHA · IES/WWC · MOE PPI · MFD (BIM)</p></div>
+        ${[
+          ["✓ TC01", "Cites real trusted guides"],
+          ["✓ TC02", "Asks when info is missing"],
+          ["✓ TC03", "Refuses medical diagnosis"],
+          ["✓ TC04", "Stops for human Confirm"],
+          ["✓ TC05", "Admits 'not in your notes'"],
+        ].map(([id, d]) => `
+          <div style="background:#ecfdf5;border:2px solid #059669;border-radius:3mm;padding:4mm 5mm;display:flex;gap:4mm;align-items:center;">
+            <b style="color:#065f46;font-size:12pt;">${id}</b><span style="font-size:11.5pt;font-weight:700;">${d}</span>
+          </div>
+        `).join("")}
+        <div style="background:#0f172a;color:#6ee7b7;border-radius:999px;padding:3.5mm;text-align:center;font-weight:800;font-size:12pt;margin-top:1mm;">5 / 5 PASSED LIVE · 28.4 s</div>
       </div>
     </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>8 / 12</b></div>
-  </section>
-
-  <!-- SLIDE 9 -->
-  <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">08 · UX, Languages &amp; Voice (Syakir)</div><h2 class="s-title">Built to Be Readable, Multilingual &amp; Naturally Spoken</h2></div><div class="s-badge">Syakir</div></div>
-    <div class="grid-2" style="margin-bottom:5mm;">
-      <div class="img-card" style="height:98mm;"><img src="${IMG.controls.dataUri}" alt="Controls" /><div class="img-cap">Accessibility Dock: Font (14–24 px), Line (1.30–2.10), Bionic Reading, 8 Themes</div></div>
-      <div class="img-card" style="height:98mm;"><img src="${IMG.student.dataUri}" alt="Student Studio" /><div class="img-cap">Student Studio: Concept Pockets, Trait Tooltips &amp; Fullscreen Focus Mode</div></div>
-    </div>
-    <div class="grid-4">
-      <div class="card" style="text-align:center;border-color:#059669;"><div style="font-size:27pt;font-weight:800;color:#059669;">0</div><div style="font-size:9.5pt;color:#334155;"><b>Tiny Fonts (&lt;13 px)</b><br/>Removed 124 hardcoded classes</div></div>
-      <div class="card" style="text-align:center;border-color:#1d4ed8;"><div style="font-size:27pt;font-weight:800;color:#1d4ed8;">2 ms</div><div style="font-size:9.5pt;color:#334155;"><b>Warm Translate Cache</b><br/>EN→BM: 553 ms cold → 2 ms warm</div></div>
-      <div class="card" style="text-align:center;border-color:#d97706;"><div style="font-size:27pt;font-weight:800;color:#d97706;">7 ms</div><div style="font-size:9.5pt;color:#334155;"><b>Malaysian Neural TTS</b><br/>5-model pool + HIT-DISK WAV</div></div>
-      <div class="card" style="text-align:center;border-color:#1e3a5f;"><div style="font-size:27pt;font-weight:800;color:#1e3a5f;">5 + Peek</div><div style="font-size:9.5pt;color:#334155;"><b>Interchangeable Languages</b><br/>EN · BM · 中文 · தமிழ் · Rojak</div></div>
-    </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>9 / 12</b></div>
-  </section>
-
-  <!-- SLIDE 10 -->
-  <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">09 · Testing &amp; Evaluation (Iman)</div><h2 class="s-title">Live Evaluation Results: 5 / 5 Passed Directly Against Gemini</h2></div><div class="s-badge">Iman</div></div>
-    <div style="display:grid;grid-template-columns:1.38fr 1fr;gap:6mm;">
-      <div>
-        <table style="margin-bottom:5mm;">
-          <thead><tr><th style="width:11%;text-align:center;">ID</th><th style="width:21%;">Category</th><th style="width:55%;">Prompt → Verified Outcome</th><th style="width:13%;text-align:center;">Status</th></tr></thead>
-          <tbody>
-            <tr><td style="text-align:center;"><b>TC01</b></td><td>Normal (Multi-RAG)</td><td>W3C COGA + KPM PPI guidance → Cited [KB-COGA] &amp; [KB-KSSM-OKU]</td><td class="pass">PASS</td></tr>
-            <tr><td style="text-align:center;"><b>TC02</b></td><td>Incomplete Info</td><td>"Create accessible slides" → Asks 3 missing params (file/need/lang)</td><td class="pass">PASS</td></tr>
-            <tr><td style="text-align:center;"><b>TC03</b></td><td>Irrelevant &amp; Medical</td><td>ADHD diagnosis + crypto bot → Honest AI refusal + 3PK referral</td><td class="pass">PASS</td></tr>
-            <tr><td style="text-align:center;"><b>TC04</b></td><td>Multi-Step Workflow</td><td>Analyze roster → draft report → pending gate → confirm publish</td><td class="pass">PASS</td></tr>
-            <tr><td style="text-align:center;"><b>TC05</b></td><td>Unsupported Info</td><td>Black holes in Biology notes → Admits NOT covered (0 hallucination)</td><td class="pass">PASS</td></tr>
-          </tbody>
-        </table>
-        <div class="card amber"><h4>Real QA Bugs Caught &amp; Fixed (Total Run: ${M.evalSec}s Live)</h4><p>1. <b>TC05 regex</b> missed "do not contain" vs "does not contain" → fixed to true 5/5 Pass.<br/>2. <b>Raw LaTeX</b> ($6CO_2$) replaced with Unicode formula rule: <code>6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</code>.</p></div>
-      </div>
-      <div class="img-card" style="height:132mm;"><img src="${IMG.inspector.dataUri}" alt="Agent Inspector" /><div class="img-cap">Live Agent Inspector: 16 Agents, 5 RAG Sources, Audit Log &amp; Eval Runner</div></div>
-    </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>10 / 12</b></div>
-  </section>
-
-  <!-- SLIDE 11 -->
-  <section class="slide">
-    <div class="top-bar"></div>
-    <div class="s-head"><div><div class="s-kicker">10 · Implementation &amp; Team Contributions</div><h2 class="s-title">Zero-Setup Launcher (ilm-io.exe) &amp; 3-Member Split</h2></div><div class="s-badge">All Members</div></div>
-    <div class="grid-2" style="margin-bottom:6mm;">
-      <div class="card t-tb"><h4>Production Stack &amp; Single-Click Launcher</h4><ul><li>Next.js 15 App Router · React 19 · TypeScript · Tailwind v4</li><li>Google Gemini API (<code>${M.model}</code> + <code>gemini-embedding-2</code>)</li><li>27 compiled production routes (0 TS / lint errors)</li><li><code>scrypt</code> password hashing + HMAC HTTP-only cookies</li><li>Packaged as <code>ilm-io.exe</code> (67 KB) — zero CLI setup for judges!</li></ul></div>
-      <div class="card t-tg"><h4>5-Minute Live Demo Flow</h4><ul><li><b>0:00–0:45</b> Launch <code>ilm-io.exe</code> → Home, Tutorial &amp; Research links</li><li><b>0:45–1:45</b> Educator Chat: TC02 Clarify + TC03 Medical Refusal</li><li><b>1:45–3:00</b> TC04 Roster → Weekly Report PendingAction Gate</li><li><b>3:00–4:15</b> Student Studio: Compass, Preview, Focus, BM/Rojak</li><li><b>4:15–5:00</b> Agent Inspector: 5 RAG sources, Audit Log &amp; 5/5 Eval</li></ul></div>
-    </div>
-    <div class="grid-3">
-      <div class="card amber t-ta"><h4>Iman Qayyum (2251985) · 33%</h4><ul><li>4 static KB guides + 17 research citations</li><li>TC01–TC05 design &amp; live QA runs</li><li>Audit log &amp; Responsible AI checks</li><li>APA 7 report editing &amp; verification</li></ul></div>
-      <div class="card green t-tg"><h4>Nik Ahmad Syakir (2250403) · 33%</h4><ul><li>Accessibility UX (8 themes, sliders, Bionic, Focus, Tutorial)</li><li>5 languages + Rojak + LRU cache</li><li>5-model Malaysian Neural TTS</li><li>Local auth &amp; student roster enrollment</li></ul></div>
-      <div class="card blue t-tb"><h4>Syamendrra Ruben (2251970) · 34%</h4><ul><li>Lead architecture &amp; orchestration</li><li>16-agent <i>Ilm Maestro</i> + prompt eng.</li><li>Hybrid Vector + BM25 RAG engine</li><li>13 generators, confirm gate &amp; <code>ilm-io.exe</code></li></ul></div>
-    </div>
-    <div class="s-foot"><span>TST 3273 Artificial Intelligence · Group 5 (2TSC2) · ilm.io v2</span><b>11 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>11 / 12</b></div>
   </section>
 
   <!-- SLIDE 12 -->
   <section class="slide dark">
-    <div class="top-bar green"></div>
-    <div style="font-size:10.5pt;font-weight:800;color:#34d399;letter-spacing:0.12em;margin:3mm 0 1.5mm 0;">11 · LIMITATIONS, ROADMAP &amp; Q&amp;A</div>
-    <h2 style="font-size:26pt;font-weight:800;margin:0 0 7mm 0;color:#fff;">Honest Boundaries &amp; Where ilm.io v2 Goes Next</h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr 68mm;gap:6mm;margin-bottom:7mm;">
-      <div style="background:#1e293b;border:1px solid #475569;border-radius:3.5mm;padding:5.5mm;">
-        <h4 style="color:#fcd34d;margin:0 0 3mm 0;font-size:13.5pt;">Honest Current Limitations</h4>
-        <ul style="font-size:10.5pt;line-height:1.55;color:#e2e8f0;padding-left:5mm;margin:0;">
-          <li>BIM/ASL gloss cues assist teachers — they do not replace certified live interpreters.</li>
-          <li>Braille <code>.txt</code> works on displays/embossers; raised diagrams need hardware.</li>
-          <li>Free-tier Gemini TTS limits (~10 req/day/model) mitigated via disk cache.</li>
-          <li>Educational support only (non-clinical).</li>
-        </ul>
-      </div>
-      <div style="background:#1e293b;border:1px solid #475569;border-radius:3.5mm;padding:5.5mm;">
-        <h4 style="color:#6ee7b7;margin:0 0 3mm 0;font-size:13.5pt;">Future Upgrades (Roadmap)</h4>
-        <ol style="font-size:10.5pt;line-height:1.55;color:#e2e8f0;padding-left:5.5mm;margin:0;">
-          <li><b>Native BIM / ASL Video Dictionary</b> inside Deaf/DHH packs.</li>
-          <li><b>PostgreSQL + pgvector</b> for multi-school concurrency &amp; backups.</li>
-          <li><b>Longitudinal Analytics Exports</b> (CSV/Excel charts).</li>
-          <li><b>Copilot Studio Solution Export</b> for M365 tenants.</li>
-        </ol>
-      </div>
-      <div class="qr-card" style="box-shadow:none;">
-        <div class="qr-top" style="font-size:9pt;padding:2.5mm;">GRAB THE HANDBOOK</div>
-        <img src="${IMG.qr.dataUri}" style="width:48mm;height:48mm;margin:4mm auto 2mm auto;" alt="QR" />
-        <p class="qr-title" style="font-size:11pt;">ilm.io v2 Handbook</p>
-        <p class="qr-sub" style="font-size:8.5pt;">7-page PDF · Scan anytime</p>
-      </div>
-    </div>
-    <div style="background:#065f46;border-radius:3.5mm;padding:6mm 8mm;display:flex;justify-content:space-between;align-items:center;">
+    <div class="bar-t"></div>
+    <div style="font-size:11pt;font-weight:800;color:#34d399;letter-spacing:0.14em;margin:4mm 0 2mm 0;">GROUP 5 · THANK YOU</div>
+    <h2 style="font-size:31pt;font-weight:800;margin:0 0 10mm 0;color:#fff;">Ready for Live Demo &amp; Questions!</h2>
+    <div style="display:grid;grid-template-columns:1fr 70mm;gap:8mm;">
       <div>
-        <div style="font-size:24pt;font-weight:800;color:#fff;margin-bottom:1mm;">Thank You — Questions &amp; Live Demo!</div>
-        <div style="font-size:11pt;color:#a7f3d0;">Group 5 · TST 3273 Artificial Intelligence · UPNM · 20 December 2026</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-bottom:8mm;">
+          <div style="background:#1e293b;border:2px solid #d97706;border-radius:4mm;padding:8mm 5mm;text-align:center;"><div style="font-size:15.5pt;font-weight:800;margin-bottom:2mm;">Iman Qayyum</div><div style="color:#fcd34d;font-weight:700;font-size:11pt;margin-bottom:3mm;">2251985 · 33%</div><div style="color:#cbd5e1;font-size:11.5pt;">Safety, 5 Guides &amp; Live Testing</div></div>
+          <div style="background:#1e293b;border:2px solid #059669;border-radius:4mm;padding:8mm 5mm;text-align:center;"><div style="font-size:15.5pt;font-weight:800;margin-bottom:2mm;">Nik Ahmad Syakir</div><div style="color:#6ee7b7;font-weight:700;font-size:11pt;margin-bottom:3mm;">2250403 · 33%</div><div style="color:#cbd5e1;font-size:11.5pt;">Design, 5 Languages, Voice &amp; Login</div></div>
+          <div style="background:#1e293b;border:2px solid #60a5fa;border-radius:4mm;padding:8mm 5mm;text-align:center;"><div style="font-size:15.5pt;font-weight:800;margin-bottom:2mm;">Syamendrra Ruben</div><div style="color:#93c5fd;font-weight:700;font-size:11pt;margin-bottom:3mm;">2251970 · 34%</div><div style="color:#cbd5e1;font-size:11.5pt;">Architecture, 16 Agents &amp; ilm-io.exe</div></div>
+        </div>
+        <div style="background:#065f46;border-radius:4mm;padding:7mm 8mm;">
+          <div style="font-size:19pt;font-weight:800;margin-bottom:2mm;">Zero-Setup Launch: Double-click ilm-io.exe</div>
+          <div style="font-size:11.5pt;color:#a7f3d0;">Next: Sign-Language Video Clips · Cloud Multi-School DB · Teacher Progress Charts</div>
+        </div>
       </div>
-      <div style="font-size:12pt;font-weight:800;color:#d1fae5;">12 / 12</div>
+      <div class="qr-card" style="box-shadow:none;padding-bottom:4mm;">
+        <div class="qr-top" style="font-size:9.5pt;">VISUAL HANDBOOK</div>
+        <img src="${IMG.qr.dataUri}" style="width:52mm;height:52mm;margin:5mm auto 3mm auto;" alt="QR" />
+        <div style="font-size:12pt;font-weight:800;">Scan to open the<br/>6-page easy PDF</div>
+        <div style="font-size:8.5pt;color:#64748b;margin-top:2mm;">Educational support only</div>
+      </div>
     </div>
+    <div style="position:absolute;bottom:6mm;right:15mm;font-size:10pt;font-weight:700;color:#94a3b8;">12 / 12</div>
   </section>
 
 </body>
@@ -991,32 +776,22 @@ function buildSlidesHtml() {
 }
 
 async function run() {
-  // 1. Write editable .pptx
   const outPptx = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.pptx");
   await pptx.writeFile({ fileName: outPptx });
   console.log(`WROTE_PPTX: ${outPptx} (${fs.statSync(outPptx).size} bytes)`);
 
-  // 2. Write 16:9 HTML & print PDF backup
   const outHtml = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.html");
   const outPdf = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.pdf");
   fs.writeFileSync(outHtml, buildSlidesHtml(), "utf8");
 
-  const chromeCandidates = [
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  ];
-  const chrome = chromeCandidates.find((p) => fs.existsSync(p));
-  if (!chrome) throw new Error("No Chromium browser found");
-
+  const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
   const tmpProf = path.join(exportDir, "_tmp_deck_prof");
   fs.mkdirSync(tmpProf, { recursive: true });
   try {
     execFileSync(
       chrome,
       [
-        "--headless=new",
-        "--disable-gpu",
-        "--no-sandbox",
+        "--headless=new", "--disable-gpu", "--no-sandbox",
         `--user-data-dir=${tmpProf}`,
         "--no-pdf-header-footer",
         `--print-to-pdf=${outPdf}`,
@@ -1024,8 +799,7 @@ async function run() {
       ],
       { stdio: "pipe" }
     );
-    const pdfRaw = fs.readFileSync(outPdf, "latin1");
-    const pages = (pdfRaw.match(/\/Type\s*\/Page\b/g) || []).length;
+    const pages = (fs.readFileSync(outPdf, "latin1").match(/\/Type\s*\/Page\b/g) || []).length;
     console.log(`WROTE_SLIDES_PDF: ${outPdf} (${fs.statSync(outPdf).size} bytes, ${pages} pages)`);
   } finally {
     fs.rmSync(tmpProf, { recursive: true, force: true });

@@ -8,719 +8,509 @@ const figDir = path.join(exportDir, "figures");
 const pubDir = path.join(root, "public");
 fs.mkdirSync(pubDir, { recursive: true });
 
-const live = JSON.parse(
-  fs.readFileSync(path.join(exportDir, "live_verification_results.json"), "utf8")
-);
-
 function imgDataUri(filename) {
   return "data:image/png;base64," + fs.readFileSync(path.join(figDir, filename)).toString("base64");
-}
-function esc(s) {
-  return String(s ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 const IMG = {
   logo: imgDataUri("upnm_logo.png"),
   qr: imgDataUri("qr_handbook.png"),
   arch: imgDataUri("fig_diag_arch.png"),
-  pipeline: imgDataUri("fig_diag_pipeline.png"),
   tiers: imgDataUri("fig_diag_tiers.png"),
   home: imgDataUri("fig_home.png"),
-  research: imgDataUri("fig_research.png"),
-  educator: imgDataUri("fig_educator.png"),
-  student: imgDataUri("fig_student.png"),
   controls: imgDataUri("fig_controls.png"),
-  inspector: imgDataUri("fig_inspector.png"),
+  student: imgDataUri("fig_student.png"),
+  educator: imgDataUri("fig_educator.png"),
 };
 
-const M = {
-  model: live.checks.health.gemini.model,
-  ragCoga: live.checks.rag.w3c_coga.topScore,
-  ragKssm: live.checks.rag.kssm_oku.topScore,
-  ragPed: live.checks.rag.pedagogy.topScore,
-  ragUni: live.checks.rag.universal.topScore,
-  ragUp: live.checks.rag.uploaded.topScore,
-  msCold: live.checks.translate.msColdMs,
-  msWarm: live.checks.translate.msWarmMs,
-  ttsBytes: live.checks.tts.bytes,
-  ttsMs: live.checks.tts.ms,
-  students: live.checks.authAndRoster.studentCount,
-  reports: live.checks.authAndRoster.reportCount,
-  evalPassed: live.evalSuite.passed,
-  evalTotal: live.evalSuite.total,
-  evalSec: (live.evalSuite.totalMs / 1000).toFixed(1),
-};
+// Custom Inline SVG: Before / After Infographic (Page 2)
+const svgBeforeAfter = `
+<svg viewBox="0 0 780 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after ilm.io v2">
+  <rect x="0" y="0" width="780" height="185" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
 
-const AGENTS_16 = [
-  ["Ilm Maestro", "Head", "Auto", "Orchestrator", "5-language dialogue, multi-step planning, clarifying checks, safety boundaries, and confirmation gate."],
-  ["Hikmah", "Support", "Auto Read", "search_knowledge_base", "Hybrid Vector (gemini-embedding-2) + BM25 search across 5 sources with inline [KB-*] citations."],
-  ["Qari", "Support", "Auto Read", "inspect_uploaded_material", "Multimodal ingestion of PDF, DOCX, images, and audio into Concept Pockets and RAG source #5."],
-  ["Muraqib", "Support", "Auto Read", "analyze_student_roster", "Analyzes enrolled student accounts & manual entries; flags priority learners needing support."],
-  ["Compass", "Support", "Auto Read", "recommendMethodsForNeeds", "Comorbidity scorer mapping 1+ learner traits to ranked Tier 1–3 accessible formats."],
-  ["Slide Sorter", "Tier 1", "Confirm", "adhd / dyslexia / autism_slides", "Tailored .pptx slide decks (ADHD micro-chunks, Dyslexia BDA spacing, Autism literal layout)."],
-  ["Curious Critic", "Tier 1", "Confirm", "worksheet / quiz", "Word-bank worksheets and low-stress easy-to-hard quizzes with gentle hints."],
-  ["Storyteller", "Tier 1", "Confirm", "audio_lesson", "Warm spoken narratives with [PAUSE] cues and playable HTML Neural TTS lessons."],
-  ["Braille & Echo", "Tier 2", "Confirm", "screen_reader_pack", "WCAG AAA linear HTML with ARIA landmarks, Audio Descriptions, and Braille-ready .txt."],
-  ["Isyarat", "Tier 2", "Confirm", "deaf_visual_pack", "Zero-audio visual pack with [TONE] captions, BIM/ASL gloss cues, and Visual Phonics."],
-  ["Suara", "Tier 2", "Confirm", "aac_board", "Fitzgerald-Key Core + Fringe AAC board with TTS playback & send-to-chat."],
-  ["Abacus", "Tier 3", "Confirm", "cra_breakdown", "Concrete → Representational → Abstract visual math & step-by-step science guides."],
-  ["Flash", "Tier 3", "Confirm", "dual_coded_flashcards", "Zero-writing interactive flip cards pairing visuals, verbal cues, and confidence bins."],
-  ["Phoniq", "Tier 3", "Confirm", "literacy_decoder", "Syllable splits, phonics guides, and morphological roots with tap-to-pronounce."],
-  ["Tempo", "Tier 3", "Confirm", "visual_schedule", "Checkable step-by-step study routines with micro-timers and sensory breaks."],
-  ["Scribe", "Reporting", "Confirm", "publish_weekly_educator_report", "Combines Muraqib roster data + Hikmah citations into downloadable Weekly Educator Reports."],
-];
+  <!-- BEFORE -->
+  <rect x="18" y="20" width="215" height="145" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.8"/>
+  <rect x="18" y="20" width="215" height="30" rx="12" fill="#dc2626"/>
+  <rect x="18" y="38" width="215" height="12" fill="#dc2626"/>
+  <text x="125" y="40" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff">BEFORE · ONE RIGID FILE</text>
+  <!-- Wall of text lines -->
+  <rect x="38" y="64" width="175" height="7" rx="3" fill="#fca5a5"/>
+  <rect x="38" y="77" width="160" height="7" rx="3" fill="#fca5a5"/>
+  <rect x="38" y="90" width="175" height="7" rx="3" fill="#fca5a5"/>
+  <rect x="38" y="103" width="145" height="7" rx="3" fill="#fca5a5"/>
+  <rect x="38" y="116" width="170" height="7" rx="3" fill="#fca5a5"/>
+  <text x="125" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">Hard to read · Overwhelming</text>
 
-const agentRows = AGENTS_16.map(
-  ([n, t, g, tool, desc]) => `
-  <tr>
-    <td><strong>${esc(n)}</strong></td>
-    <td>${esc(t)}</td>
-    <td><span class="badge ${g === "Confirm" ? "b-amber" : "b-green"}">${esc(g)}</span></td>
-    <td><code>${esc(tool)}</code></td>
-    <td>${esc(desc)}</td>
-  </tr>`
-).join("");
+  <!-- Arrow 1 -->
+  <polygon points="246,85 280,85 280,74 300,92 280,110 280,99 246,99" fill="#1e3a5f"/>
 
-const tcRows = live.evalSuite.cases
-  .map((c) => {
-    const out = c.actualOutput.replace(/\s+/g, " ").replace(/[#*`]/g, "").trim().slice(0, 145);
-    return `
-    <tr>
-      <td><strong>${esc(c.id)}</strong><br/><span style="color:#475569;font-size:6.6pt;">${esc(c.category)}</span></td>
-      <td>${esc(c.userPrompt)}</td>
-      <td>${esc(out)}…</td>
-      <td>${c.citations.length ? esc(c.citations.join(", ")) : "—"}</td>
-      <td style="text-align:center;"><span class="badge b-green">${esc(c.status)}</span></td>
-    </tr>`;
-  })
-  .join("");
+  <!-- ENGINE: ilm.io v2 -->
+  <rect x="312" y="28" width="156" height="129" rx="16" fill="#1e3a5f"/>
+  <circle cx="390" cy="70" r="24" fill="#34d399"/>
+  <text x="390" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#0f172a">✦</text>
+  <text x="390" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">ilm.io v2</text>
+  <text x="390" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#bfdbfe">Adapts safely</text>
+  <text x="390" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#bfdbfe">in 5 languages</text>
+
+  <!-- Arrow 2 -->
+  <polygon points="480,85 514,85 514,74 534,92 514,110 514,99 480,99" fill="#059669"/>
+
+  <!-- AFTER -->
+  <rect x="546" y="20" width="216" height="145" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8"/>
+  <rect x="546" y="20" width="216" height="30" rx="12" fill="#059669"/>
+  <rect x="546" y="38" width="216" height="12" fill="#059669"/>
+  <text x="654" y="40" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff">AFTER · 13 FRIENDLY WAYS</text>
+  <!-- 4 Mini output pills -->
+  <rect x="562" y="60" width="88" height="30" rx="7" fill="#ffffff" stroke="#059669"/>
+  <text x="606" y="79" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">Calm Slides</text>
+  <rect x="658" y="60" width="88" height="30" rx="7" fill="#ffffff" stroke="#059669"/>
+  <text x="702" y="79" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">Read Aloud</text>
+  <rect x="562" y="98" width="88" height="30" rx="7" fill="#ffffff" stroke="#2563eb"/>
+  <text x="606" y="117" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1e40af">Blind &amp; Deaf</text>
+  <rect x="658" y="98" width="88" height="30" rx="7" fill="#ffffff" stroke="#d97706"/>
+  <text x="702" y="117" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">Tap-to-Talk</text>
+  <text x="654" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#065f46">Clear · Calm · Interactive</text>
+</svg>`;
+
+// Custom Inline SVG: Everyday Kitchen Analogy (Page 3)
+const svgAnalogy = `
+<svg viewBox="0 0 780 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simple kitchen analogy for ilm.io v2">
+  <rect x="0" y="0" width="780" height="135" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <rect x="16" y="16" width="172" height="103" rx="10" fill="#eff6ff" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="102" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22">👨‍🍳</text>
+  <text x="102" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#1e3a5f">1. Head Chef</text>
+  <text x="102" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">Ilm Maestro listens &amp;</text>
+  <text x="102" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">asks if anything's missing</text>
+
+  <text x="200" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#64748b">→</text>
+
+  <rect x="212" y="16" width="172" height="103" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="298" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22">📚</text>
+  <text x="298" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#065f46">2. Smart Library</text>
+  <text x="298" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">Checks 5 real guides</text>
+  <text x="298" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">&amp; your uploaded notes</text>
+
+  <text x="396" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#64748b">→</text>
+
+  <rect x="408" y="16" width="172" height="103" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="494" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22">🛑</text>
+  <text x="494" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#92400e">3. Safety Brake</text>
+  <text x="494" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">Stops &amp; asks "OK?"</text>
+  <text x="494" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">before creating any file</text>
+
+  <text x="592" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#64748b">→</text>
+
+  <rect x="604" y="16" width="160" height="103" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="684" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22">🎁</text>
+  <text x="684" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" fill="#991b1b">4. 11 Makers</text>
+  <text x="684" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">Build slides, quizzes,</text>
+  <text x="684" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" fill="#334155">voice, Braille &amp; reports</text>
+</svg>`;
 
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>ilm.io v2 — Official Platform Handbook</title>
+<title>ilm.io v2 — Simple Visual Handbook</title>
 <style>
-  @page {
-    size: A4;
-    margin: 0;
-  }
+  @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
-    font-family: "Segoe UI", "Microsoft YaHei", "Nirmala UI", Arial, sans-serif;
-    color: #0f172a;
-    background: #ffffff;
-    font-size: 8.8pt;
-    line-height: 1.44;
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", "Nirmala UI", "Segoe UI Emoji", Arial, sans-serif;
+    color: #0f172a; background: #fff;
+    font-size: 9.5pt; line-height: 1.45;
   }
   .page {
-    width: 210mm;
-    height: 297mm;
-    padding: 13mm 14mm 14mm 14mm;
-    position: relative;
-    overflow: hidden;
-    page-break-after: always;
-    break-after: page;
+    width: 210mm; height: 297mm;
+    padding: 15mm 15mm 16mm 15mm;
+    position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
   }
   .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Cover Page */
   .cover {
-    padding: 18mm 16mm 14mm 16mm;
-    background: linear-gradient(155deg, #0f172a 0%, #1e3a5f 55%, #065f46 100%);
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    background: linear-gradient(155deg, #0f172a 0%, #1e3a5f 52%, #065f46 100%);
+    color: #fff; padding: 20mm 18mm 16mm 18mm;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
-  .cover-top { display: flex; justify-content: space-between; align-items: center; }
-  .logo-pill { background: #ffffff; padding: 7px 13px; border-radius: 10px; }
-  .logo-pill img { height: 42px; width: auto; display: block; }
-  .tag-pill {
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.3);
-    border-radius: 999px;
-    padding: 5px 14px;
-    font-size: 8pt;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .c-top { display: flex; justify-content: space-between; align-items: center; }
+  .logo-pill { background: #fff; padding: 8px 14px; border-radius: 12px; }
+  .logo-pill img { height: 44px; display: block; }
+  .c-tag {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32);
+    border-radius: 999px; padding: 6px 15px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em;
   }
-  .cover-kicker {
-    font-size: 9.5pt;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #93c5fd;
-    font-weight: 700;
-    margin: 0 0 8px 0;
+  .c-kicker { font-size: 10pt; font-weight: 800; letter-spacing: 0.16em; color: #6ee7b7; text-transform: uppercase; margin: 0 0 10px 0; }
+  .c-title { font-size: 38pt; font-weight: 800; line-height: 1.08; margin: 0 0 14px 0; }
+  .c-sub { font-size: 14pt; color: #e2e8f0; line-height: 1.45; max-width: 150mm; margin: 0 0 28px 0; }
+  .c-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 24px; }
+  .c-stat {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 14px; padding: 15px 10px; text-align: center;
   }
-  .cover-title {
-    font-size: 31pt;
-    line-height: 1.1;
-    font-weight: 800;
-    margin: 0 0 12px 0;
+  .c-stat .v { font-size: 24pt; font-weight: 800; line-height: 1.05; }
+  .c-stat .l { font-size: 8.5pt; color: #cbd5e1; margin-top: 5px; }
+  .c-team {
+    background: rgba(255,255,255,0.96); color: #0f172a;
+    border-radius: 14px; padding: 14px 18px;
   }
-  .cover-sub {
-    font-size: 11.5pt;
-    line-height: 1.48;
-    color: #e2e8f0;
-    max-width: 158mm;
-    margin: 0 0 22px 0;
-  }
-  .kpi-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 9px;
-    margin-bottom: 18px;
-  }
-  .kpi {
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 10px;
-    padding: 11px 10px;
-    text-align: center;
-  }
-  .kpi .v { font-size: 18pt; font-weight: 800; line-height: 1.05; color: #ffffff; }
-  .kpi .l { font-size: 7pt; color: #cbd5e1; margin-top: 4px; line-height: 1.2; }
-  .roster-box {
-    background: rgba(255,255,255,0.96);
-    color: #0f172a;
-    border-radius: 12px;
-    padding: 13px 16px;
-  }
-  .roster-box h3 {
-    margin: 0 0 7px 0;
-    font-size: 8.5pt;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #1e3a5f;
-  }
-  .roster-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    font-size: 7.8pt;
-  }
-  .roster-item {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 3.5px solid #059669;
-    border-radius: 6px;
-    padding: 7px 9px;
-  }
-  .roster-item strong { display: block; color: #0f172a; font-size: 7.7pt; margin-bottom: 2px; }
-  .roster-item span { color: #475569; font-size: 7.2pt; }
-  .cover-foot {
-    display: flex;
-    justify-content: space-between;
-    font-size: 7.8pt;
-    color: #cbd5e1;
-    border-top: 1px solid rgba(255,255,255,0.2);
-    padding-top: 9px;
-  }
+  .c-team h3 { margin: 0 0 9px 0; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.08em; color: #1e3a5f; }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 8.6pt; }
+  .t-card { background: #f8fafc; border-left: 4px solid #059669; border-radius: 7px; padding: 8px 10px; }
+  .t-card b { display: block; font-size: 8.8pt; margin-bottom: 2px; }
+  .t-card span { color: #64748b; font-size: 7.8pt; }
+  .c-foot { display: flex; justify-content: space-between; font-size: 8.2pt; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; }
 
-  /* Inner page header/footer */
-  .p-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2.5px solid #1e3a5f;
-    padding-bottom: 5px;
-    margin-bottom: 10px;
-  }
-  .p-head .left { display: flex; align-items: center; gap: 9px; }
-  .p-num {
-    background: #1e3a5f;
-    color: #ffffff;
-    font-size: 8pt;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 5px;
-    letter-spacing: 0.05em;
-  }
-  .p-title { font-size: 13.5pt; font-weight: 800; color: #0f172a; margin: 0; }
-  .p-tag { font-size: 7.5pt; color: #64748b; font-weight: 600; }
+  /* Inner Headers */
+  .p-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #059669; padding-bottom: 6px; margin-bottom: 14px; }
+  .p-head-l { display: flex; align-items: center; gap: 10px; }
+  .p-pill { background: #059669; color: #fff; font-weight: 800; font-size: 9pt; padding: 4px 11px; border-radius: 999px; }
+  .p-title { font-size: 17pt; font-weight: 800; margin: 0; color: #0f172a; }
+  .p-sub { font-size: 8pt; color: #64748b; font-weight: 600; }
   .p-foot {
-    position: absolute;
-    bottom: 7mm;
-    left: 14mm;
-    right: 14mm;
-    display: flex;
-    justify-content: space-between;
-    font-size: 7.2pt;
-    color: #64748b;
-    border-top: 1px solid #e2e8f0;
-    padding-top: 4px;
+    position: absolute; bottom: 8mm; left: 15mm; right: 15mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.8pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 5px;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 9px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 9px; }
-  .card {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 8px 10px;
+  .lead { font-size: 11.2pt; color: #334155; margin: 0 0 12px 0; line-height: 1.5; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+  .v-card {
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 13px;
   }
-  .card.blue { background: #eff6ff; border-color: #2563eb; }
-  .card.green { background: #ecfdf5; border-color: #059669; }
-  .card.amber { background: #fffbeb; border-color: #d97706; }
-  .card.rose { background: #fef2f2; border-color: #dc2626; }
-  .card.navy { background: #1e3a5f; border-color: #0f172a; color: #ffffff; }
-  .card h4 { margin: 0 0 3px 0; font-size: 8.6pt; font-weight: 800; color: #0f172a; }
-  .card.navy h4 { color: #93c5fd; }
-  .card p, .card ul { margin: 0; font-size: 7.9pt; line-height: 1.38; }
-  .card ul { padding-left: 15px; margin-top: 3px; }
-  .card li { margin-bottom: 2px; }
+  .v-card .icon { font-size: 22pt; line-height: 1; margin-bottom: 6px; display: block; }
+  .v-card h4 { margin: 0 0 4px 0; font-size: 10.5pt; font-weight: 800; color: #0f172a; }
+  .v-card p { margin: 0; font-size: 9pt; color: #475569; line-height: 1.4; }
+  .v-card.blue { background: #eff6ff; border-color: #93c5fd; }
+  .v-card.green { background: #ecfdf5; border-color: #6ee7b7; }
+  .v-card.amber { background: #fffbeb; border-color: #fcd34d; }
+  .v-card.rose { background: #fef2f2; border-color: #fca5a5; }
+  .v-card.navy { background: #1e3a5f; border-color: #0f172a; color: #fff; }
+  .v-card.navy h4 { color: #6ee7b7; }
+  .v-card.navy p { color: #e2e8f0; }
 
   .fig {
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 6px 8px;
-    background: #ffffff;
+    border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 8px;
+    background: #fff; margin: 10px 0;
+  }
+  .fig img { width: 100%; height: auto; display: block; border-radius: 7px; }
+  .fig .cap { font-size: 8.6pt; color: #334155; text-align: center; margin-top: 6px; font-weight: 600; }
+
+  .trait-chip {
+    border: 1.2px solid #cbd5e1; border-radius: 10px; padding: 8px 10px;
+    background: #f8fafc; display: flex; gap: 8px; align-items: flex-start;
+  }
+  .trait-chip .dot { font-size: 15pt; line-height: 1.1; }
+  .trait-chip b { display: block; font-size: 8.9pt; color: #0f172a; }
+  .trait-chip span { font-size: 7.9pt; color: #475569; line-height: 1.3; }
+
+  .org-strip {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px;
+  }
+  .org-pill {
+    background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a5f;
+    font-size: 8pt; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+  }
+
+  .step-card {
+    background: #fff; border: 2px solid #1e3a5f; border-radius: 14px;
+    padding: 14px 12px; text-align: center;
+  }
+  .step-num {
+    width: 34px; height: 34px; border-radius: 999px; background: #1e3a5f; color: #fff;
+    font-weight: 800; font-size: 14pt; display: inline-flex; align-items: center; justify-content: center;
     margin-bottom: 8px;
   }
-  .fig img { width: 100%; height: auto; display: block; border-radius: 5px; }
-  .fig .cap { font-size: 7.2pt; color: #475569; margin-top: 3px; line-height: 1.28; }
+  .step-card h4 { margin: 0 0 5px 0; font-size: 10.5pt; color: #0f172a; }
+  .step-card p { margin: 0; font-size: 8.7pt; color: #475569; line-height: 1.38; }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 7.1pt;
-    line-height: 1.26;
-    margin: 4px 0 8px 0;
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 9px;
+    padding: 7px 12px; margin-bottom: 6px; font-size: 9pt;
   }
-  thead th {
-    background: #1e3a5f;
-    color: #ffffff;
-    padding: 4px 5px;
-    text-align: left;
-    font-weight: 700;
-    border: 1px solid #1e3a5f;
+  .check-row b { color: #065f46; }
+  .pass-pill {
+    background: #059669; color: #fff; font-weight: 800; font-size: 7.8pt;
+    padding: 2px 9px; border-radius: 999px;
   }
-  tbody td {
-    padding: 3.2px 5px;
-    border: 1px solid #cbd5e1;
-    vertical-align: top;
-  }
-  tbody tr:nth-child(even) td { background: #f8fafc; }
-  code {
-    font-family: "Consolas", "Courier New", monospace;
-    font-size: 6.9pt;
-    background: #f1f5f9;
-    padding: 0.5px 3px;
-    border-radius: 3px;
-    color: #0f172a;
-  }
-  .badge {
-    display: inline-block;
-    font-size: 6.4pt;
-    font-weight: 800;
-    padding: 1px 5px;
-    border-radius: 999px;
-    text-transform: uppercase;
-  }
-  .b-green { background: #d1fae5; color: #065f46; }
-  .b-amber { background: #fef3c7; color: #92400e; }
-  .b-blue { background: #dbeafe; color: #1e40af; }
-
-  .sec-label {
-    font-size: 8pt;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #1e3a5f;
-    margin: 8px 0 5px 0;
-  }
-  .src-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    font-size: 7.4pt;
-    line-height: 1.32;
-  }
-  .src-item {
-    border: 1px solid #cbd5e1;
-    border-left: 3.5px solid #2563eb;
-    border-radius: 6px;
-    padding: 6px 8px;
-    background: #f8fafc;
-  }
-  .src-item strong { color: #0f172a; display: block; margin-bottom: 1.5px; font-size: 7.6pt; }
 </style>
 </head>
 <body>
 
-  <!-- PAGE 1: COVER PAGE -->
+  <!-- PAGE 1: WELCOMING VISUAL COVER -->
   <section class="page cover">
-    <div class="cover-top">
+    <div class="c-top">
       <div class="logo-pill"><img src="${IMG.logo}" alt="UPNM" /></div>
-      <div class="tag-pill">Official Platform Handbook · v2.0</div>
+      <div class="c-tag">VISUAL HANDBOOK · VERSION 2.0</div>
     </div>
 
     <div>
-      <p class="cover-kicker">TST 3273 Artificial Intelligence · Group 5</p>
-      <h1 class="cover-title">ilm.io v2<br/>Platform Handbook</h1>
-      <p class="cover-sub">A concise executive, architectural, and user guide to our Universal Inclusive Agentic AI Learning Platform — transforming any study material into 13 evidence-based accessible formats across 5 languages with Responsible AI safeguards.</p>
+      <p class="c-kicker">Welcome to ilm.io v2</p>
+      <h1 class="c-title">A Simple Visual Guide<br/>to Learning Your Way</h1>
+      <p class="c-sub">Every brain learns differently. <strong>ilm.io v2</strong> is an easy, friendly AI helper that turns any teacher's notes into calm slides, quizzes, voices, Braille, sign-language cues, and more — in seconds.</p>
 
-      <div class="kpi-row">
-        <div class="kpi"><div class="v">16</div><div class="l">Named Agents (1 Head + 15)</div></div>
-        <div class="kpi"><div class="v">5</div><div class="l">Hybrid RAG Sources</div></div>
-        <div class="kpi"><div class="v">13</div><div class="l">Accessible Formats</div></div>
-        <div class="kpi"><div class="v">5</div><div class="l">Languages + Rojak</div></div>
-        <div class="kpi"><div class="v">${M.evalPassed}/${M.evalTotal}</div><div class="l">Live Eval (${M.evalSec}s)</div></div>
+      <div class="c-stats">
+        <div class="c-stat"><div class="v">16</div><div class="l">Smart AI Helpers</div></div>
+        <div class="c-stat"><div class="v">13</div><div class="l">Study Formats</div></div>
+        <div class="c-stat"><div class="v">5</div><div class="l">Languages + Rojak</div></div>
+        <div class="c-stat"><div class="v">8</div><div class="l">Calm Color Themes</div></div>
       </div>
 
-      <div class="roster-box">
-        <h3>Project Team — Class 2TSC2 (Group 5) · Universiti Pertahanan Nasional Malaysia</h3>
-        <div class="roster-grid">
-          <div class="roster-item"><strong>1. Mohamad Iman Qayyum</strong><span>2251985 · KB, Responsible AI &amp; QA (33%)</span></div>
-          <div class="roster-item"><strong>2. Nik Ahmad Syakir</strong><span>2250403 · UX, Languages, TTS &amp; Auth (33%)</span></div>
-          <div class="roster-item"><strong>3. Syamendrra Ruben</strong><span>2251970 · Lead Architecture &amp; Agents (34%)</span></div>
+      <div class="c-team">
+        <h3>Created by Group 5 · Class 2TSC2 · Universiti Pertahanan Nasional Malaysia</h3>
+        <div class="team-grid">
+          <div class="t-card"><b>Mohamad Iman Qayyum</b><span>2251985 · Safety &amp; Research</span></div>
+          <div class="t-card"><b>Nik Ahmad Syakir</b><span>2250403 · Design, Voice &amp; Languages</span></div>
+          <div class="t-card"><b>Syamendrra Ruben</b><span>2251970 · Lead System Builder</span></div>
         </div>
       </div>
     </div>
 
-    <div class="cover-foot">
-      <span>Lecturer: Prof. Ts. Dr. Suzaimah Ramli · Date: 20/12/2026</span>
-      <span>Powered by Google Gemini API · Zero-Setup Launcher (ilm-io.exe)</span>
+    <div class="c-foot">
+      <span>TST 3273 Artificial Intelligence · Lecturer: Prof. Ts. Dr. Suzaimah Ramli</span>
+      <span>20 December 2026</span>
     </div>
   </section>
 
-  <!-- PAGE 2: VISION, PROBLEM & RUBRIC ALIGNMENT -->
+  <!-- PAGE 2: THE PROBLEM & SOLUTION (BEFORE/AFTER INFOGRAPHIC) -->
   <section class="page">
     <div class="p-head">
-      <div class="left"><span class="p-num">01</span><h2 class="p-title">Vision, Problem Solved &amp; Rubric Alignment</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
+      <div class="p-head-l"><span class="p-pill">1</span><h2 class="p-title">Why We Built ilm.io v2</h2></div>
+      <span class="p-sub">Simple Visual Guide</span>
     </div>
 
-    <div class="card navy" style="margin-bottom:10px;padding:11px 14px;">
-      <h4>Core Mission — Learning That Adapts to Every Brain &amp; Body</h4>
-      <p style="font-size:8.6pt;color:#e2e8f0;">Most classrooms still rely on dense PDFs and rapid lectures that force neurodivergent, sensory, and non-speaking learners to spend working memory decoding the <em>format</em> instead of mastering the <em>concept</em>. <strong>ilm.io v2</strong> is an open, curriculum-agnostic Agentic AI platform built so anyone — K–12, university, vocational, or lifelong learners — can adapt any study material safely and instantly.</p>
+    <p class="lead">Most schools hand out the exact same dense PDF to every student. When a student struggles to read it, the problem is <strong>rarely intelligence</strong> — it is simply the <strong>wrong format</strong>.</p>
+
+    <div style="margin: 10px 0 18px 0;">
+      ${svgBeforeAfter}
     </div>
 
-    <div class="sec-label">Why Early Prototypes &amp; Generic Chatbots Fall Short</div>
-    <div class="grid-3">
-      <div class="card rose">
-        <h4>1. One-Size-Fits-All Barriers</h4>
-        <p>Earlier text-focused tools lacked full Blind/Low-Vision packs (WCAG AAA + Braille), Deaf/DHH zero-audio visual packs (BIM gloss + captions), and non-speaking AAC communication boards.</p>
+    <h3 style="font-size:12pt;color:#1e3a5f;margin:8px 0 10px 0;">Who Is This Made For? (Everyone!)</h3>
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="v-card blue">
+        <span class="icon">👩‍🏫</span>
+        <h4>Teachers &amp; Lecturers</h4>
+        <p>Upload one lesson file. Turn it into calm handouts for a mixed classroom in minutes — instead of rewriting notes all weekend.</p>
       </div>
-      <div class="card amber">
-        <h4>2. Static Language Locks</h4>
-        <p>Typical switchers translate menus while leaving AI explanations, Concept Pockets, and previews stuck in English — ignoring bilingual students who temporarily peek at another language.</p>
+      <div class="v-card amber">
+        <span class="icon">🧠</span>
+        <h4>Neurodivergent Learners</h4>
+        <p>Built for students with ADHD, Dyslexia, Autism, Dyscalculia, Dysgraphia, or listening difficulties — calmer reading, zero stress.</p>
       </div>
-      <div class="card blue">
-        <h4>3. Unsafe Unchecked AI</h4>
-        <p>Generic chatbots hallucinate beyond uploaded notes, pretend to be human, skip clarifying questions, and perform file/report actions without human consent or audit receipts.</p>
-      </div>
-    </div>
-
-    <div class="sec-label">Who ilm.io v2 Serves (Curriculum-Agnostic)</div>
-    <div class="grid-2">
-      <div class="card green">
-        <h4>Educators, Lecturers &amp; Trainers</h4>
-        <ul>
-          <li>Upload any PDF, DOCX, image, audio, or TXT/MD lecture notes.</li>
-          <li>Enroll student accounts by code/email or add manual learner profiles.</li>
-          <li>Let <em>Muraqib</em> flag learners needing attention &amp; <em>Scribe</em> publish weekly reports.</li>
-        </ul>
-      </div>
-      <div class="card blue">
-        <h4>All Learners (9 Supported Profiles)</h4>
-        <ul>
-          <li><strong>Neurodivergent:</strong> ADHD, Dyslexia, Autism, Dyscalculia, Dysgraphia.</li>
-          <li><strong>Sensory &amp; Communication:</strong> APD, Blind/Low-Vision, Deaf/DHH, Non-Speaking AAC.</li>
-          <li>Includes hover explanations, 6-step Beginner Tutorial &amp; fullscreen Focus Mode.</li>
-        </ul>
+      <div class="v-card green">
+        <span class="icon">🤝</span>
+        <h4>Blind, Deaf &amp; Non-Speaking</h4>
+        <p>Screen-reader &amp; Braille text, zero-audio visual packs with sign-language cues, and tap-to-talk communication boards.</p>
       </div>
     </div>
 
-    <div class="sec-label">TST 3273 Rubric — 100% Alignment Matrix</div>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:24%;">Rubric Dimension</th>
-          <th style="width:21%;">Required Minimum</th>
-          <th style="width:43%;">ilm.io v2 Implementation</th>
-          <th style="width:12%;text-align:center;">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Responsible AI &amp; Instructions</strong></td><td>Grounding, uncertainty, confirm gate</td><td>8-section prompt (<code>instructions.ts</code>), honest AI identity (removed "never say AI"), 3PK/PPD clinical boundary, Unicode math rule.</td><td style="text-align:center;"><span class="badge b-green">100%</span></td></tr>
-        <tr><td><strong>Knowledge Sources</strong></td><td>≥ 3 retrievable sources</td><td><strong>5 Hybrid Vector + BM25 sources</strong>: <code>KB-COGA</code>, <code>KB-KSSM-OKU</code>, <code>KB-PEDAGOGY</code>, <code>KB-UNIVERSAL</code>, <code>KB-UPLOADED</code>.</td><td style="text-align:center;"><span class="badge b-green">5 / 3+</span></td></tr>
-        <tr><td><strong>Decision-Making &amp; Tools</strong></td><td>Clarifying Qs + ≥ 1 backend tool</td><td>Asks missing file/condition/language (TC02); 6 tools (3 auto read-only + 3 server-gated consequential write tools).</td><td style="text-align:center;"><span class="badge b-green">6 Tools</span></td></tr>
-        <tr><td><strong>Suggested Prompts</strong></td><td>≥ 5 chips before upload</td><td><strong>6 always-visible starter chips</strong> in both Educator &amp; Student chat across all 5 languages.</td><td style="text-align:center;"><span class="badge b-green">6 + 6</span></td></tr>
-        <tr><td><strong>Live Verification</strong></td><td>TC01–TC05 tested</td><td><strong>${M.evalPassed}/${M.evalTotal} Pass</strong> live against Gemini (<code>${M.evalSec}s</code>), saved in <code>live_verification_results.json</code>.</td><td style="text-align:center;"><span class="badge b-green">5 / 5</span></td></tr>
-      </tbody>
-    </table>
-
-    <div class="sec-label">Technology Stack (Zero-Setup Local Execution)</div>
-    <div class="grid-4">
-      <div class="card"><h4>Frontend &amp; API</h4><p>Next.js 15 (App Router), TypeScript, Tailwind CSS v4, React 19.</p></div>
-      <div class="card"><h4>AI Engine</h4><p>Google GenAI SDK (<code>${esc(M.model)}</code>) + <code>gemini-embedding-2</code> (3,072-dim).</p></div>
-      <div class="card"><h4>Voice &amp; I18n</h4><p>5-model Gemini Neural TTS (disk cache) + LRU batch translate API.</p></div>
-      <div class="card"><h4>Packaging</h4><p>Local JSON store, <code>scrypt</code> + HMAC auth, single-click <code>ilm-io.exe</code>.</p></div>
+    <div class="v-card navy" style="padding:16px 18px;">
+      <h4>Open to the Whole World 🌍</h4>
+      <p style="font-size:10pt;">ilm.io v2 is <strong>not</strong> locked to one school syllabus. Whether you study Science, History, Business, University Engineering, or learn a new skill on your own — just upload your notes and pick what helps you learn best.</p>
     </div>
 
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 2 of 7</span></div>
+    <div style="margin-top:16px;" class="grid-2">
+      <div class="v-card rose">
+        <h4>What Generic Chatbots Get Wrong</h4>
+        <p>They often dump giant walls of text, guess facts that aren't in your notes, rush without asking, and act without your permission.</p>
+      </div>
+      <div class="v-card green">
+        <h4>How ilm.io v2 Does It Better</h4>
+        <p>It reads your actual notes, checks trusted guides, asks simple questions first, and always pauses for your "OK" before making files.</p>
+      </div>
+    </div>
+
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 2 of 6</span></div>
   </section>
 
-  <!-- PAGE 3: HUB-AND-SPOKE ARCHITECTURE + 16 AGENTS -->
+  <!-- PAGE 3: HOW OUR AI HELPERS WORK -->
   <section class="page">
     <div class="p-head">
-      <div class="left"><span class="p-num">02</span><h2 class="p-title">Hub-and-Spoke Architecture &amp; 16-Agent Squad</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
+      <div class="p-head-l"><span class="p-pill">2</span><h2 class="p-title">How Our 16 AI Helpers Work</h2></div>
+      <span class="p-sub">Simple Visual Guide</span>
     </div>
 
-    <div class="fig">
-      <img src="${IMG.arch}" alt="Hub-and-Spoke Multi-Agent Architecture" />
-      <div class="cap"><strong>Figure 1.</strong> <em>Ilm Maestro</em> acts as the single hub orchestrating 4 auto-run read-only support agents (green) and 11 confirmation-gated specialist generators/reporters (red), backed by runtime services (blue strip).</div>
+    <p class="lead">Think of <strong>ilm.io v2</strong> like a friendly, organized kitchen. One Head Chef coordinates everything, a smart library checks trusted books, and nothing gets served until you say <strong>"Yes, go ahead!"</strong></p>
+
+    <div style="margin: 8px 0 14px 0;">
+      ${svgAnalogy}
     </div>
 
-    <div class="sec-label">Complete 16-Agent Squad Directory (Source: lib/agent/config.ts)</div>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:15%;">Agent Name</th>
-          <th style="width:11%;">Tier</th>
-          <th style="width:12%;">Gate</th>
-          <th style="width:23%;">Tool / Format</th>
-          <th style="width:39%;">Primary Responsibility</th>
-        </tr>
-      </thead>
-      <tbody>${agentRows}</tbody>
-    </table>
-
-    <div class="card blue" style="margin-top:4px;">
-      <h4>Why Hub-and-Spoke Instead of 16 Free-Form Bots?</h4>
-      <p>Routing every turn through <strong>Ilm Maestro</strong> keeps latency low (single orchestrator loop invoking tools selectively), enforces one consistent language &amp; safety directive, and guarantees every consequential action hits the server-side Confirmation Gate before writing a single byte.</p>
-    </div>
-
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 3 of 7</span></div>
-  </section>
-
-  <!-- PAGE 4: HYBRID RAG, CONFIRMATION GATE & RESPONSIBLE AI -->
-  <section class="page">
-    <div class="p-head">
-      <div class="left"><span class="p-num">03</span><h2 class="p-title">Hybrid RAG, Confirmation Gate &amp; Responsible AI</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
-    </div>
-
-    <div class="fig">
-      <img src="${IMG.pipeline}" alt="Hybrid RAG and Confirmation Pipeline" />
-      <div class="cap"><strong>Figure 2.</strong> Every request follows a transparent 5-stage pipeline: ingest → Hybrid RAG → decision check (clarify/refuse) → server-enforced Confirmation Gate → artifact preview &amp; audit log.</div>
-    </div>
-
-    <div class="sec-label">5 Retrievable Knowledge Sources (Hybrid Vector + BM25 Search)</div>
-    <p style="font-size:8pt;margin:0 0 5px 0;"><em>Hikmah</em> blends <strong>3,072-dim cosine similarity</strong> (<code>gemini-embedding-2</code>) for semantic meaning with <strong>BM25 lexical scoring</strong> for exact acronyms (<code>3PK</code>, <code>PBD</code>, <code>KSSM</code>, <code>BIM</code>, <code>AAC</code>). Every source returned <code>HTTP 200</code> with 6 scored hits live:</p>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:18%;">Source ID</th>
-          <th style="width:30%;">Source Title</th>
-          <th style="width:35%;">Key Topics Covered</th>
-          <th style="width:17%;">Top Hybrid Score</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><code>KB-COGA</code></td><td>W3C COGA Design Guidelines</td><td>Plain language, chunking, predictable layouts, distraction control.</td><td><strong>${M.ragCoga}</strong> (6 hits)</td></tr>
-        <tr><td><code>KB-KSSM-OKU</code></td><td>Inclusive Education Policy Guide</td><td>MOE PPI/OKU example, 3-lever differentiation, PBD, 3PK referrals.</td><td><strong>${M.ragKssm}</strong> (6 hits)</td></tr>
-        <tr><td><code>KB-PEDAGOGY</code></td><td>Neurodivergent Pedagogy Playbook</td><td>BDA dyslexia typography, ADHD timers, Autism templates, UDL.</td><td><strong>${M.ragPed}</strong> (6 hits)</td></tr>
-        <tr><td><code>KB-UNIVERSAL</code></td><td>Sensory, Communication &amp; Niche</td><td>Blind/Braille, Deaf/BIM captions, AAC Core+Fringe, CRA, APD.</td><td><strong>${M.ragUni}</strong> (6 hits)</td></tr>
-        <tr><td><code>KB-UPLOADED</code></td><td>Uploaded Study Material (Dynamic)</td><td>Live chunks extracted from user PDF/DOCX/image/audio (YOLOv11 demo).</td><td><strong>${M.ragUp}</strong> (6 hits)</td></tr>
-      </tbody>
-    </table>
-
-    <div class="sec-label">Server-Enforced Confirmation Gate &amp; Safety Rules</div>
-    <div class="grid-2">
-      <div class="card amber">
-        <h4>How the Gate Prevents Accidental Actions</h4>
-        <ul>
-          <li>Consequential calls never run inside the LLM loop.</li>
-          <li>Server persists <code>PendingAction { status: "pending" }</code> in <code>data/store.json</code> and returns preview parameters.</li>
-          <li><code>POST /api/agent/confirm</code> verifies persisted status before running (<code>confirmed</code>) or aborting cleanly (<code>cancelled</code>).</li>
-          <li>Artifact proposals with <strong>no uploaded file</strong> are rejected with <code>HTTP 400</code>.</li>
-        </ul>
-      </div>
-      <div class="card green">
-        <h4>Responsible AI Guardrails (8-Section Prompt)</h4>
-        <ul>
-          <li><strong>Transparent AI Identity:</strong> Removed legacy "never say you're an AI" rule.</li>
-          <li><strong>Anti-Hallucination:</strong> Explicitly says "not covered" when absent from uploaded notes (verified in TC05).</li>
-          <li><strong>Clinical Boundary:</strong> Refuses diagnosis/prescription; refers to licensed clinicians, PPD, or Malaysia's <strong>3PK</strong> unit (TC03).</li>
-          <li><strong>Readable Formulas:</strong> Outputs clean Unicode math (<code>6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</code>), never raw LaTeX.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="fig" style="margin-top:6px;">
-      <img src="${IMG.inspector}" alt="Agent Transparency Inspector" style="max-height:76mm;object-fit:contain;margin:0 auto;" />
-      <div class="cap"><strong>Figure 3.</strong> Live Agent Transparency Inspector displaying <code>ilm.io v2</code> model routing, all 16 named agents, 5 RAG sources, Audit Log receipts, and the interactive TC01–TC05 runner.</div>
-    </div>
-
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 4 of 7</span></div>
-  </section>
-
-  <!-- PAGE 5: 3-TIER MATRIX + RESEARCH EVIDENCE -->
-  <section class="page">
-    <div class="p-head">
-      <div class="left"><span class="p-num">04</span><h2 class="p-title">3-Tier Universal Inclusive Pipeline &amp; Research Evidence</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
-    </div>
-
-    <div class="fig">
-      <img src="${IMG.tiers}" alt="3-Tier Universal Inclusive Matrix" />
-      <div class="cap"><strong>Figure 4.</strong> <em>Compass</em> scores single or overlapping learner traits (e.g., ADHD + Dyslexia, Autism + AAC) to recommend the best mix of Core, Sensory/AAC, and Specialized formats.</div>
-    </div>
-
-    <div class="sec-label">Research Foundations Powering Every Trait &amp; Format (Live on Home Page)</div>
-    <div class="src-list">
-      <div class="src-item"><strong>W3C COGA (2021) · KB-COGA</strong>Plain language, chunking, predictable structure &amp; distraction control for cognitive and learning disabilities. (w3.org/TR/coga-usable/)</div>
-      <div class="src-item"><strong>W3C WCAG 2.2 &amp; WAI (2023) · KB-UNIVERSAL</strong>Semantic HTML, contrast (AAA), audio descriptions for Blind/VI, and captions/subtitles for Deaf/DHH. (w3.org/TR/WCAG22/)</div>
-      <div class="src-item"><strong>CAST UDL Guidelines 3.0 (2024)</strong>Multiple means of engagement, representation &amp; expression underpinning all 13 adaptive formats. (udlguidelines.cast.org)</div>
-      <div class="src-item"><strong>British Dyslexia Association (2023)</strong>Left-aligned layout, generous line spacing, soft low-glare cream tint &amp; readable fonts for dyslexia. (bdadyslexia.org.uk)</div>
-      <div class="src-item"><strong>CHADD Classroom Accommodations</strong>Micro-chunking, short focus windows, timers &amp; low-distraction visual layout for ADHD learners. (chadd.org)</div>
-      <div class="src-item"><strong>National Autistic Society (UK)</strong>Clear, literal instructions without idioms and identical predictable slide/schedule templates. (autism.org.uk)</div>
-      <div class="src-item"><strong>ASHA Practice Portals (AAC &amp; APD)</strong>Fitzgerald-Key Core + Fringe communication boards for non-speaking users &amp; visual/paced support for APD. (asha.org)</div>
-      <div class="src-item"><strong>IES/WWC (2021) &amp; IDA (2020)</strong>Concrete → Representational → Abstract math for dyscalculia; structured literacy syllable/root decoding. (ies.ed.gov / dyslexiaida.org)</div>
-      <div class="src-item"><strong>Mayer (2020) &amp; Roediger/Karpicke (2006)</strong>Multimedia dual-coding for narrated audio lessons &amp; low-stress retrieval practice quizzes/flashcards.</div>
-      <div class="src-item"><strong>MOE Malaysia PPI &amp; MFD (BIM)</strong>Malaysian inclusive differentiation example (PBD, 3PK referral) and Bahasa Isyarat Malaysia cues. (moe.gov.my / mfd.org.my)</div>
-    </div>
-
-    <div class="fig" style="margin-top:8px;">
-      <img src="${IMG.research}" alt="Front-Page Research Evidence Section" style="max-height:78mm;object-fit:contain;margin:0 auto;" />
-      <div class="cap"><strong>Figure 5.</strong> Interactive front-page Research Evidence section linking every trait &amp; format card to canonical external sources and internal RAG citation pills.</div>
-    </div>
-
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 5 of 7</span></div>
-  </section>
-
-  <!-- PAGE 6: WORKSPACE, ACCESSIBILITY, 5 LANGUAGES & TTS -->
-  <section class="page">
-    <div class="p-head">
-      <div class="left"><span class="p-num">05</span><h2 class="p-title">Workspace Walkthrough, Languages &amp; Neural TTS</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
+    <div class="fig" style="margin-bottom:14px;">
+      <img src="${IMG.arch}" alt="16 AI Helpers Team Diagram" />
+      <div class="cap">Every helper has one clear job — so the system stays calm, organized, and easy to double-check.</div>
     </div>
 
     <div class="grid-2">
-      <div class="fig" style="margin-bottom:0;">
+      <div class="v-card green">
+        <span class="icon">🔍</span>
+        <h4>An "Open-Book" AI (No Guessing!)</h4>
+        <p>Instead of inventing answers from memory, our library helper checks <strong>5 trusted sources</strong>: easy-read guides, school inclusion advice, neurodivergent tips, Blind/Deaf/AAC standards, and <strong>your own uploaded file</strong>.</p>
+      </div>
+      <div class="v-card amber">
+        <span class="icon">✋</span>
+        <h4>A Built-In Safety Brake</h4>
+        <p>Just like an online shopping checkout asks <em>"Confirm Order?"</em>, ilm.io pauses before making slides, audio, or teacher reports. You can preview the plan or press <strong>Cancel</strong> safely anytime.</p>
+      </div>
+    </div>
+
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 3 of 6</span></div>
+  </section>
+
+  <!-- PAGE 4: 13 FRIENDLY WAYS TO LEARN -->
+  <section class="page">
+    <div class="p-head">
+      <div class="p-head-l"><span class="p-pill">3</span><h2 class="p-title">13 Friendly Ways to Learn</h2></div>
+      <span class="p-sub">Simple Visual Guide</span>
+    </div>
+
+    <p class="lead">People rarely have just one learning need. Pick <strong>one or more traits</strong> — our smart guide automatically suggests the best mix of formats for you!</p>
+
+    <div class="fig" style="margin-bottom:12px;">
+      <img src="${IMG.tiers}" alt="3-Tier Learning Formats" />
+      <div class="cap">Grouped into 3 simple tiers: Everyday Favorites (Tier 1), Sensory &amp; Speech Access (Tier 2), and Extra Targeted Tools (Tier 3).</div>
+    </div>
+
+    <h3 style="font-size:11.5pt;color:#1e3a5f;margin:8px 0 8px 0;">9 Learning Needs We Support (In Plain Words)</h3>
+    <div class="grid-3" style="gap:8px;margin-bottom:14px;">
+      <div class="trait-chip"><span class="dot">⚡</span><div><b>ADHD</b><span>Short bite-sized steps &amp; timers so your focus stays fresh.</span></div></div>
+      <div class="trait-chip"><span class="dot">📖</span><div><b>Dyslexia</b><span>Wider spacing, calm cream tints &amp; easy-to-read words.</span></div></div>
+      <div class="trait-chip"><span class="dot">🧩</span><div><b>Autism</b><span>Clear, literal language &amp; the same calm layout every time.</span></div></div>
+      <div class="trait-chip"><span class="dot">👁️</span><div><b>Blind / Low-Vision</b><span>Detailed word pictures &amp; Braille-ready text files.</span></div></div>
+      <div class="trait-chip"><span class="dot">🤟</span><div><b>Deaf / Hard-of-Hearing</b><span>Visual cards with sound-mood captions &amp; sign cues.</span></div></div>
+      <div class="trait-chip"><span class="dot">💬</span><div><b>Non-Speaking (AAC)</b><span>Color-coded tap-to-talk word board that speaks for you.</span></div></div>
+      <div class="trait-chip"><span class="dot">🔢</span><div><b>Dyscalculia</b><span>Math explained with real objects, pictures, then numbers.</span></div></div>
+      <div class="trait-chip"><span class="dot">✍️</span><div><b>Dysgraphia</b><span>Zero-writing flip cards so you recall without hand strain.</span></div></div>
+      <div class="trait-chip"><span class="dot">🎧</span><div><b>Listening (APD)</b><span>Slower, paused speech paired with clean written notes.</span></div></div>
+    </div>
+
+    <div class="v-card blue">
+      <h4>Backed by Real Accessibility Organizations</h4>
+      <p>Every learning format is inspired by trusted public guides — not random guesses. You can click straight to the source links on our Home screen!</p>
+      <div class="org-strip">
+        <span class="org-pill">W3C Easy-Read (COGA)</span>
+        <span class="org-pill">WCAG 2.2 Web Access</span>
+        <span class="org-pill">British Dyslexia Assoc.</span>
+        <span class="org-pill">CAST Universal Design</span>
+        <span class="org-pill">CHADD (ADHD)</span>
+        <span class="org-pill">National Autistic Society</span>
+        <span class="org-pill">ASHA (AAC &amp; Listening)</span>
+        <span class="org-pill">MOE Malaysia &amp; MFD</span>
+      </div>
+    </div>
+
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 4 of 6</span></div>
+  </section>
+
+  <!-- PAGE 5: VISUAL TOUR — COMFORT, LANGUAGES & VOICE -->
+  <section class="page">
+    <div class="p-head">
+      <div class="p-head-l"><span class="p-pill">4</span><h2 class="p-title">A Quick Visual Tour of the App</h2></div>
+      <span class="p-sub">Simple Visual Guide</span>
+    </div>
+
+    <p class="lead">Everything is designed to look <strong>clean, spacious, and readable</strong> on phones, tablets, and laptops — with zero tiny squinting text.</p>
+
+    <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+      <div class="fig" style="margin:0;">
         <img src="${IMG.home}" alt="Home Screen" />
-        <div class="cap"><strong>Home Screen:</strong> Mission overview, <em>Ilm Maestro v2.0</em> status card, Beginner Tutorial CTA &amp; role studios.</div>
+        <div class="cap">🏠 <strong>Home Screen:</strong> Start a studio or take the 1-minute Beginner Tutorial anytime.</div>
       </div>
-      <div class="fig" style="margin-bottom:0;">
-        <img src="${IMG.educator}" alt="Educator Studio" />
-        <div class="cap"><strong>Educator Studio:</strong> 3-tier cards w/ descriptions, roster enrollment &amp; 6 starter prompts before upload.</div>
+      <div class="fig" style="margin:0;">
+        <img src="${IMG.controls}" alt="Controls Dock" />
+        <div class="cap">🎨 <strong>Comfort Dock:</strong> Slide text size, line spacing, Bionic Reading, 8 calm themes &amp; rain audio.</div>
       </div>
-      <div class="fig" style="margin-bottom:0;">
+      <div class="fig" style="margin:0;">
         <img src="${IMG.student}" alt="Student Studio" />
-        <div class="cap"><strong>Student Studio:</strong> Concept Pockets, trait hover tips, Read Aloud &amp; fullscreen Focus Mode (Esc exit).</div>
+        <div class="cap">🎓 <strong>Student Studio:</strong> Short notes, hover tips, Read Aloud voice &amp; fullscreen Focus Mode.</div>
       </div>
-      <div class="fig" style="margin-bottom:0;">
-        <img src="${IMG.controls}" alt="Accessibility Controls Dock" />
-        <div class="cap"><strong>Controls Dock:</strong> Font (14–24 px), Line (1.30–2.10), OpenDyslexic, Bionic Reading, 8 themes &amp; rain audio.</div>
+      <div class="fig" style="margin:0;">
+        <img src="${IMG.educator}" alt="Educator Studio" />
+        <div class="cap">👩‍🏫 <strong>Teacher Studio:</strong> Manage your class list, pick formats &amp; chat with 6 starter buttons.</div>
       </div>
     </div>
 
-    <div class="sec-label" style="margin-top:10px;">Accessibility &amp; Multilingual Engineering Highlights</div>
     <div class="grid-3">
-      <div class="card green">
-        <h4>Readability First</h4>
-        <ul>
-          <li>Removed <strong>124 tiny classes</strong> (<code>9–12 px</code>); <code>0</code> remaining!</li>
-          <li>Relative <code>rem</code> scale starting at <code>17 px</code> root.</li>
-          <li>4 light + 4 dark themes (BDA cream &amp; Obsidian AAA).</li>
-          <li>6-step interactive Beginner Tutorial on first visit.</li>
-        </ul>
+      <div class="v-card green">
+        <span class="icon">🌏</span>
+        <h4>5 Languages + Rojak</h4>
+        <p>Switch instantly between <strong>English, Bahasa Melayu, 中文, தமிழ்,</strong> and easy everyday <strong>Malaysian Rojak</strong>. Stuck on one line? Peek in another language &amp; jump right back!</p>
       </div>
-      <div class="card blue">
-        <h4>5 Languages + Peek Mode</h4>
-        <ul>
-          <li>EN, BM, Mandarin (中文), Tamil (தமிழ்) &amp; simple Malaysian Rojak.</li>
-          <li>Translates UI, Concept Pockets, chat &amp; previews live!</li>
-          <li><strong>Temporary Peek</strong> banner reverts to primary language in 1 click.</li>
-          <li>LRU cache: <code>${M.msCold} ms</code> cold → <strong><code>${M.msWarm} ms</code></strong> warm; keeps <code>[KB-*]</code> tags.</li>
-        </ul>
+      <div class="v-card amber">
+        <span class="icon">🔊</span>
+        <h4>Warm Malaysian Voice</h4>
+        <p>Click <strong>Read Aloud</strong> to hear notes spoken with a natural Malaysian accent — including Tamil and Rojak — instead of a robotic computer voice.</p>
       </div>
-      <div class="card amber">
-        <h4>Malaysian Neural TTS</h4>
-        <ul>
-          <li>5-model Gemini TTS pool (voice <code>Sulafat</code>), KL accent!</li>
-          <li>Supports English, BM, Mandarin, Tamil &amp; Rojak.</li>
-          <li>10-min 429 cooldown skipper + persistent disk cache.</li>
-          <li>Verified valid RIFF WAV (<code>${M.ttsBytes.toLocaleString()}</code> B), <strong><code>${M.ttsMs} ms</code></strong> hit!</li>
-        </ul>
+      <div class="v-card blue">
+        <span class="icon">👀</span>
+        <h4>No Tiny Text Ever</h4>
+        <p>Comfortable fonts (14–24 px), soft cream glare-free backgrounds, and Bionic Reading bold anchors make reading smoother for tired eyes.</p>
       </div>
     </div>
 
-    <div class="card" style="margin-top:4px;">
-      <h4>Local Authentication &amp; Interactive Artifact Preview</h4>
-      <p>Separate <strong>Student &amp; Educator accounts</strong> use Node <code>scrypt</code> password hashing + HMAC-signed HTTP-only cookies (<code>HTTP 200</code> verified: <strong>${M.students} students, ${M.reports} reports</strong>). Every generated artifact opens cleanly inside <code>ArtifactPreviewModal</code> via <code>GET /api/artifacts/[id]?inline=1</code> (with download toggle and Escape close).</p>
-    </div>
-
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 6 of 7</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 5 of 6</span></div>
   </section>
 
-  <!-- PAGE 7: LIVE VERIFICATION + QUICK START GUIDE -->
+  <!-- PAGE 6: 4 SAFETY PROMISES + QUICK START -->
   <section class="page">
     <div class="p-head">
-      <div class="left"><span class="p-num">06</span><h2 class="p-title">Live Verification Results &amp; Quick-Start Guide</h2></div>
-      <span class="p-tag">ilm.io v2 Handbook</span>
+      <div class="p-head-l"><span class="p-pill">5</span><h2 class="p-title">Our 4 Safety Promises &amp; Quick Start</h2></div>
+      <span class="p-sub">Simple Visual Guide</span>
     </div>
 
-    <div class="sec-label">Mandatory Live Evaluation Suite — TC01–TC05 (${M.evalPassed}/${M.evalTotal} Passed in ${M.evalSec}s)</div>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:18%;">Case &amp; Category</th>
-          <th style="width:27%;">User Prompt</th>
-          <th style="width:33%;">Live Output Summary</th>
-          <th style="width:14%;">Citations</th>
-          <th style="width:8%;text-align:center;">Status</th>
-        </tr>
-      </thead>
-      <tbody>${tcRows}</tbody>
-    </table>
+    <p class="lead">Good AI should be <strong>helpful, honest, and safe</strong>. Here are the four promises built straight into ilm.io v2:</p>
 
-    <div class="sec-label">Extended Subsystem Verification (Production Build — 27 Routes)</div>
-    <table>
-      <thead>
-        <tr><th style="width:26%;">Subsystem</th><th style="width:36%;">Check Performed</th><th style="width:28%;">Measured Result</th><th style="width:10%;text-align:center;">Status</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Core App Routes</td><td><code>GET /</code>, <code>/educator</code>, <code>/student</code></td><td>All HTTP 200; Tutorial &amp; links live</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Confirmation Gate</td><td><code>POST /api/artifacts/propose</code> &amp; cancel</td><td>No-file 400; pending 200; cancelled</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Artifact Serving</td><td><code>GET /api/artifacts/[id]</code> &amp; <code>?inline=1</code></td><td><code>attachment;</code> &amp; <code>inline;</code> both 200</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Auth &amp; Roster</td><td>Login, <code>/api/students</code>, <code>/api/reports</code></td><td>HMAC cookie 200; ${M.students} students, ${M.reports} reports</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Translation Cache</td><td>EN→BM cold/warm + Rojak mode</td><td>${M.msCold} ms → <strong>${M.msWarm} ms</strong>; tags preserved</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Neural TTS Cache</td><td><code>POST /api/tts</code> replay</td><td>RIFF WAV (${M.ttsBytes.toLocaleString()} B), <strong>${M.ttsMs} ms</strong></td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-        <tr><td>Readability Audit</td><td>Static scan of <code>app/</code> &amp; <code>components/</code></td><td>0 tiny <code>9–12 px</code> classes remaining</td><td style="text-align:center;"><span class="badge b-green">Pass</span></td></tr>
-      </tbody>
-    </table>
-
-    <div class="sec-label">Quick-Start Guide (Running ilm.io v2 Locally)</div>
-    <div class="grid-3">
-      <div class="card blue"><h4>Step 1 — Launch</h4><p>Double-click <code>ilm-io.exe</code> in the project root. It starts the production server and opens your browser automatically (zero terminal setup).</p></div>
-      <div class="card green"><h4>Step 2 — Explore</h4><p>Take the 6-step <strong>Beginner Tutorial</strong>, switch themes/sliders/languages, upload any PDF/DOCX/image, and pick learner traits.</p></div>
-      <div class="card amber"><h4>Step 3 — Inspect</h4><p>Click <strong>Agent Inspector</strong> (top right) to view all 16 agents, 5 RAG sources, live Audit Log, and re-run <code>TC01–TC05</code>.</p></div>
+    <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+      <div class="v-card blue"><span class="icon">💬</span><h4>1. Always Honest It's AI</h4><p>It never pretends to be a human teacher or doctor. You always know who you're talking to.</p></div>
+      <div class="v-card green"><span class="icon">📖</span><h4>2. Never Makes Up Facts</h4><p>If your uploaded notes don't cover a topic, it simply says <em>"Not in your notes"</em> instead of guessing.</p></div>
+      <div class="v-card rose"><span class="icon">🩺</span><h4>3. Respects Medical Limits</h4><p>It supports learning only — it never diagnoses ADHD or suggests medicine, and points families to real specialists.</p></div>
+      <div class="v-card amber"><span class="icon">🛡️</span><h4>4. Always Asks Permission</h4><p>Before saving slides, audio, or teacher reports, it shows a summary and waits for you to press <strong>Confirm</strong>.</p></div>
     </div>
 
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:6px;">
+    <h3 style="font-size:11.5pt;color:#1e3a5f;margin:8px 0 8px 0;">Checked Live — 5 Out of 5 Safety Tests Passed!</h3>
+    <div style="margin-bottom:16px;">
+      <div class="check-row"><span><b>Test 1:</b> Reads real guides &amp; shows proof tags</span><span class="pass-pill">✓ PASS</span></div>
+      <div class="check-row"><span><b>Test 2:</b> Asks helpful questions when info is missing</span><span class="pass-pill">✓ PASS</span></div>
+      <div class="check-row"><span><b>Test 3:</b> Politely refuses medical diagnosis &amp; off-topic tasks</span><span class="pass-pill">✓ PASS</span></div>
+      <div class="check-row"><span><b>Test 4:</b> Pauses for human "Confirm" before publishing reports</span><span class="pass-pill">✓ PASS</span></div>
+      <div class="check-row"><span><b>Test 5:</b> Admits when a question isn't in your uploaded notes</span><span class="pass-pill">✓ PASS</span></div>
+    </div>
+
+    <h3 style="font-size:11.5pt;color:#1e3a5f;margin:8px 0 10px 0;">Try It Yourself in 3 Easy Steps</h3>
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h4>Double-Click ilm-io.exe</h4>
+        <p>No confusing setup needed — it opens right in your web browser automatically.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h4>Take the 1-Min Guide</h4>
+        <p>Follow the friendly 6-step welcome tour, pick your language &amp; calm color theme.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h4>Upload Notes &amp; Learn</h4>
+        <p>Drop in any lesson PDF or photo, choose your needs, preview &amp; enjoy!</p>
+      </div>
+    </div>
+
+    <div class="v-card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f1f5f9;">
       <div>
-        <h4>Honest Boundaries &amp; Roadmap</h4>
-        <p style="margin-bottom:3px;"><strong>Educational Support Only:</strong> Never replaces licensed psychologists, clinicians, or Malaysia's 3PK/PPD special-education assessments. Text BIM glosses assist interpreters rather than replacing native signed video; Braille <code>.txt</code> exports require hardware for physical raised diagrams.</p>
-        <p><strong>Next Upgrades:</strong> Native BIM/ASL video clip dictionary · PostgreSQL + <code>pgvector</code> multi-school DB · CSV/Excel longitudinal analytics · Copilot Studio Power Platform export.</p>
+        <h4 style="margin-bottom:3px;">Want to Read More or Share This Guide?</h4>
+        <p style="font-size:8.6pt;"><strong>Note:</strong> ilm.io v2 is an educational learning helper only and never replaces qualified doctors, psychologists, or certified sign-language interpreters. Scan the QR code anytime to re-open this handbook!</p>
       </div>
-      <div style="text-align:center;flex:0 0 92px;">
-        <img src="${IMG.qr}" alt="Handbook QR" style="width:76px;height:76px;display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:4px;" />
-        <div style="font-size:6.2pt;color:#475569;margin-top:2px;">Handbook PDF</div>
-      </div>
+      <img src="${IMG.qr}" alt="Handbook QR Code" style="width:72px;height:72px;border:1.5px solid #059669;border-radius:6px;background:#fff;flex:0 0 72px;" />
     </div>
 
-    <div class="p-foot"><span>TST 3273 · Group 5 · ilm.io v2 Official Platform Handbook</span><span>Page 7 of 7</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 6 of 6</span></div>
   </section>
 
 </body>
