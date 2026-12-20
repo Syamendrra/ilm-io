@@ -1,0 +1,338 @@
+@import "tailwindcss";
+
+/* Base comfortable entry font size (adjustable live from 14px–24px) */
+html {
+  font-size: 17px;
+  --ilm-line-height: 1.6;
+  --ilm-letter-spacing: 0em;
+  --ilm-word-spacing: 0em;
+  overflow-x: clip;
+}
+
+/* ── Light Theme 1: Warm Parchment (default) ── */
+:root,
+html[data-theme="parchment"] {
+  --c-cream: #F7F3EC;
+  --c-sand: #EDE5D8;
+  --c-sand-mid: #D4C5B5;
+  --c-parch: #FBF8F3;
+  --c-bark: #7A5C4A;
+  --c-bark-deep: #3D2B1F;
+  --c-bark-soft: #7E6354;
+  --c-bark-faint: #A99385;
+  --c-sage: #718F70;
+  --c-sage-lo: #DCE8DB;
+  --c-sage-mid: #C0D2BE;
+  --c-sage-hi: #446242;
+  --c-terra: #BD7666;
+  --c-terra-lo: #F5DDD9;
+  --c-terra-mid: #E8C4BC;
+  --c-terra-hi: #874739;
+  --c-dust: #60859C;
+  --c-dust-lo: #D8E5ED;
+  --c-dust-hi: #345468;
+  --c-honey: #D4A853;
+  --c-honey-lo: #F5E9C8;
+}
+
+/* ── Light Theme 2: Dyslexia Soft Cream (BDA low glare) ── */
+html[data-theme="dyslexia-cream"] {
+  --c-cream: #FAF3DD;
+  --c-sand: #F2E8C8;
+  --c-sand-mid: #D7C99E;
+  --c-parch: #FDF9EC;
+  --c-bark: #5F4C24;
+  --c-bark-deep: #242119;
+  --c-bark-soft: #5C5540;
+  --c-bark-faint: #8F8467;
+  --c-sage: #2E6F95;
+  --c-sage-lo: #DCECF5;
+  --c-sage-mid: #B5D5E8;
+  --c-sage-hi: #1D4F6E;
+  --c-terra: #B86B2B;
+  --c-terra-lo: #F8E2CD;
+  --c-terra-mid: #E7C29E;
+  --c-terra-hi: #7F4514;
+  --c-dust: #3E6C80;
+  --c-dust-lo: #DDECF2;
+  --c-dust-hi: #21495A;
+  --c-honey: #C48A28;
+  --c-honey-lo: #F8EAC5;
+}
+
+/* ── Light Theme 3: Calm Ocean Mist ── */
+html[data-theme="ocean-mist"] {
+  --c-cream: #EEF4F7;
+  --c-sand: #DFEAEE;
+  --c-sand-mid: #BCCFD7;
+  --c-parch: #F7FAFC;
+  --c-bark: #3A5463;
+  --c-bark-deep: #182934;
+  --c-bark-soft: #4E6A7A;
+  --c-bark-faint: #859DAA;
+  --c-sage: #3D7A99;
+  --c-sage-lo: #D4E8F2;
+  --c-sage-mid: #B0D2E2;
+  --c-sage-hi: #235570;
+  --c-terra: #5C9A8B;
+  --c-terra-lo: #D6ECE7;
+  --c-terra-mid: #B2D9D0;
+  --c-terra-hi: #2D695B;
+  --c-dust: #4D6FA3;
+  --c-dust-lo: #DCE6F5;
+  --c-dust-hi: #2C4A78;
+  --c-honey: #C9973B;
+  --c-honey-lo: #F5E8C8;
+}
+
+/* ── Light Theme 4: Botanical Mint ── */
+html[data-theme="botanical-mint"] {
+  --c-cream: #EFF5F0;
+  --c-sand: #E1ECE3;
+  --c-sand-mid: #BED1C1;
+  --c-parch: #F7FBF8;
+  --c-bark: #3D5645;
+  --c-bark-deep: #1A2D20;
+  --c-bark-soft: #4F6B57;
+  --c-bark-faint: #819D89;
+  --c-sage: #4A7C59;
+  --c-sage-lo: #D4E9DA;
+  --c-sage-mid: #B0D4BA;
+  --c-sage-hi: #2D573A;
+  --c-terra: #B87A62;
+  --c-terra-lo: #F3DFD6;
+  --c-terra-mid: #E2C0B2;
+  --c-terra-hi: #7E4934;
+  --c-dust: #4D7E8A;
+  --c-dust-lo: #D7E8EC;
+  --c-dust-hi: #2C5661;
+  --c-honey: #C69A42;
+  --c-honey-lo: #F5E9CB;
+}
+
+/* ── Dark Theme 1: Warm Espresso ── */
+html.dark,
+html[data-theme="espresso"] {
+  --c-cream: #1C1915;
+  --c-sand: #27221B;
+  --c-sand-mid: #3D352B;
+  --c-parch: #221E18;
+  --c-bark: #C7B29F;
+  --c-bark-deep: #F3ECE2;
+  --c-bark-soft: #BFAEA0;
+  --c-bark-faint: #8A7A6B;
+  --c-sage: #6A8869;
+  --c-sage-lo: #1E2F1E;
+  --c-sage-mid: #2C412B;
+  --c-sage-hi: #9AC498;
+  --c-terra: #B57364;
+  --c-terra-lo: #321F1A;
+  --c-terra-mid: #472D26;
+  --c-terra-hi: #E69F90;
+  --c-dust: #5A7A8E;
+  --c-dust-lo: #1B2A34;
+  --c-dust-hi: #94BDD6;
+  --c-honey: #C69A42;
+  --c-honey-lo: #302512;
+}
+
+/* ── Dark Theme 2: Midnight Calm ── */
+html[data-theme="midnight-calm"] {
+  --c-cream: #111722;
+  --c-sand: #192232;
+  --c-sand-mid: #2A384F;
+  --c-parch: #151D2B;
+  --c-bark: #A8BDD6;
+  --c-bark-deep: #EAF1FA;
+  --c-bark-soft: #9BB0C9;
+  --c-bark-faint: #6D829C;
+  --c-sage: #5D9BB8;
+  --c-sage-lo: #162B38;
+  --c-sage-mid: #224152;
+  --c-sage-hi: #8BC9E6;
+  --c-terra: #7FB08E;
+  --c-terra-lo: #1B2E22;
+  --c-terra-mid: #284532;
+  --c-terra-hi: #A8D9B7;
+  --c-dust: #7D8FD4;
+  --c-dust-lo: #1F2640;
+  --c-dust-hi: #B2BFF2;
+  --c-honey: #D1A84E;
+  --c-honey-lo: #2F2612;
+}
+
+/* ── Dark Theme 3: Forest Night ── */
+html[data-theme="forest-night"] {
+  --c-cream: #121A16;
+  --c-sand: #1A2620;
+  --c-sand-mid: #2B3E34;
+  --c-parch: #16201B;
+  --c-bark: #AEC4B5;
+  --c-bark-deep: #EAF3EC;
+  --c-bark-soft: #9BB5A3;
+  --c-bark-faint: #6A8573;
+  --c-sage: #5E9C71;
+  --c-sage-lo: #182E20;
+  --c-sage-mid: #254530;
+  --c-sage-hi: #94D4A7;
+  --c-terra: #C48A5A;
+  --c-terra-lo: #322418;
+  --c-terra-mid: #473322;
+  --c-terra-hi: #E8B589;
+  --c-dust: #5A969C;
+  --c-dust-lo: #172B2E;
+  --c-dust-hi: #90CDD3;
+  --c-honey: #D4AD53;
+  --c-honey-lo: #2E2613;
+}
+
+/* ── Dark Theme 4: High-Contrast Obsidian (WCAG AAA) ── */
+html[data-theme="high-contrast-obsidian"],
+body.high-contrast {
+  --c-cream: #000000;
+  --c-sand: #121212;
+  --c-sand-mid: #555555;
+  --c-parch: #0A0A0A;
+  --c-bark: #FFFFFF;
+  --c-bark-deep: #FFFFFF;
+  --c-bark-soft: #EDEDED;
+  --c-bark-faint: #CCCCCC;
+  --c-sage: #00C982;
+  --c-sage-lo: #003320;
+  --c-sage-mid: #006640;
+  --c-sage-hi: #33FFAA;
+  --c-terra: #FF886E;
+  --c-terra-lo: #3A150E;
+  --c-terra-mid: #6E291C;
+  --c-terra-hi: #FFB8A8;
+  --c-dust: #66CCFF;
+  --c-dust-lo: #00293D;
+  --c-dust-hi: #99DDFF;
+  --c-honey: #FFDD00;
+  --c-honey-lo: #332900;
+}
+
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.96rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --color-cream: var(--c-cream);
+  --color-sand: var(--c-sand);
+  --color-sand-mid: var(--c-sand-mid);
+  --color-parch: var(--c-parch);
+  --color-bark: var(--c-bark);
+  --color-bark-deep: var(--c-bark-deep);
+  --color-bark-soft: var(--c-bark-soft);
+  --color-bark-faint: var(--c-bark-faint);
+  --color-sage: var(--c-sage);
+  --color-sage-lo: var(--c-sage-lo);
+  --color-sage-mid: var(--c-sage-mid);
+  --color-sage-hi: var(--c-sage-hi);
+  --color-terra: var(--c-terra);
+  --color-terra-lo: var(--c-terra-lo);
+  --color-terra-mid: var(--c-terra-mid);
+  --color-terra-hi: var(--c-terra-hi);
+  --color-dust: var(--c-dust);
+  --color-dust-lo: var(--c-dust-lo);
+  --color-dust-hi: var(--c-dust-hi);
+  --color-honey: var(--c-honey);
+  --color-honey-lo: var(--c-honey-lo);
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito);
+  --font-serif: var(--font-lora);
+}
+
+body {
+  background-color: var(--c-cream);
+  color: var(--c-bark-deep);
+  font-family: var(--font-nunito, Nunito, system-ui, sans-serif);
+  line-height: var(--ilm-line-height, 1.6);
+  letter-spacing: var(--ilm-letter-spacing, 0em);
+  word-spacing: var(--ilm-word-spacing, 0em);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ensure continuous line-spacing slider overrides Tailwind leading-* utilities visibly everywhere */
+html[data-custom-lh="true"] p,
+html[data-custom-lh="true"] li,
+html[data-custom-lh="true"] .leading-relaxed,
+html[data-custom-lh="true"] .leading-snug,
+html[data-custom-lh="true"] .leading-normal {
+  line-height: var(--ilm-line-height) !important;
+}
+
+/* Bionic Reading fixation anchors */
+.bionic-anchor {
+  font-weight: 800;
+  color: var(--c-bark-deep);
+}
+
+.fluid-h1 {
+  font-size: clamp(1.85rem, 3.2vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+h1, h2, h3, .display {
+  font-family: var(--font-lora, Lora, Georgia, serif);
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Crisp custom range sliders */
+input[type="range"] {
+  accent-color: var(--c-sage-hi);
+}
+
+/* Skip link for screen reader & keyboard users */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--c-sage-hi);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+}
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-sand);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-bark-faint);
+  border-radius: 10px;
+}
