@@ -239,7 +239,7 @@ const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>TST 3273 Group 5 — ilm.io v2 Agentic AI Group Project Report</title>
+<title>TST 3273 Group 1 — ilm.io v2 Agentic AI Group Project Report</title>
 <style>
   @page {
     size: A4;
@@ -264,7 +264,7 @@ const html = `<!DOCTYPE html>
     padding: 0;
   }
 
-  /* Cover page with integrated Group 5 roster table */
+  /* Cover page with integrated Group 1 roster table */
   .cover-page {
     page-break-after: always;
     text-align: center;
@@ -460,7 +460,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 
-  <!-- PAGE 1: UPNM COVER PAGE + GROUP 5 ROSTER TABLE -->
+  <!-- PAGE 1: UPNM COVER PAGE + GROUP 1 ROSTER TABLE -->
   <section class="cover-page">
     <img src="${upnmLogo}" alt="UPNM Logo" class="cover-logo" />
     <p class="cover-line">TST 3273</p>
@@ -470,13 +470,13 @@ const html = `<!DOCTYPE html>
     <p class="cover-subtitle">Design and Development of an Agentic AI System (ilm.io v2)</p>
     <div class="cover-gap"></div>
     <p class="cover-line">DATE</p>
-    <p class="cover-line">20/12/2026</p>
+    <p class="cover-line">23/12/2026</p>
     <div class="cover-gap"></div>
     <p class="cover-line">LECTURER NAME</p>
-    <p class="cover-line">PROF. TS. DR. SUZAIMAH RAMLI</p>
+    <p class="cover-line">DR. SHARIFAH NABILA BINTI S AZLI SHAM</p>
     <div class="cover-gap"></div>
     <p class="cover-line">CLASS</p>
-    <p class="cover-line">2TSC2 (GROUP 5)</p>
+    <p class="cover-line">2TSC2 (GROUP 1)</p>
     <table class="roster-table">
       <thead>
         <tr>
@@ -870,12 +870,12 @@ const html = `<!DOCTYPE html>
   <!-- SECTION 12.0 -->
   <h1 class="apa-h1">12.0 Group Members' Contributions</h1>
   <p class="apa-p">
-    Every member of Group 5 contributed to distinct engineering, research, testing, and documentation deliverables so all three students understand the complete system ahead of live Q&amp;A. Table 5 records the division of work.
+    Every member of Group 1 contributed to distinct engineering, research, testing, and documentation deliverables so all three students understand the complete system ahead of live Q&amp;A. Table 5 records the division of work.
   </p>
 
   <div class="table-wrap">
     <p class="apa-label">Table 5</p>
-    <p class="apa-title">Group 5 Members' Responsibilities and Contribution Share</p>
+    <p class="apa-title">Group 1 Members' Responsibilities and Contribution Share</p>
     <table class="apa-table">
       <thead>
         <tr>
@@ -939,6 +939,6 @@ const html = `<!DOCTYPE html>
 </html>
 `;
 
-const outHtml = path.join(exportDir, "TST3273_Group5_IlmIO_Agentic_AI_Report.html");
+const outHtml = path.join(exportDir, "TST3273_Group1_IlmIO_Agentic_AI_Report.html");
 fs.writeFileSync(outHtml, html, "utf8");
 console.log("WROTE_HTML:", outHtml, Math.round(fs.statSync(outHtml).size / 1024) + "KB");

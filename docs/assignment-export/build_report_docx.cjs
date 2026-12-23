@@ -395,7 +395,7 @@ function coverLine(text, opts = {}) {
 }
 
 // =============================================================================
-// SECTION 1: UPNM COVER PAGE + GROUP 5 ROSTER TABLE
+// SECTION 1: UPNM COVER PAGE + GROUP 1 ROSTER TABLE
 // =============================================================================
 const upnmLogo = loadImage("upnm_logo.png", 215, 155);
 const rosterColW = [780, 6446, 1800];
@@ -459,11 +459,11 @@ const coverSection = {
       after: 260,
     }),
     coverLine("DATE"),
-    coverLine("20/12/2026", { after: 240 }),
+    coverLine("23/12/2026", { after: 240 }),
     coverLine("LECTURER NAME"),
-    coverLine("PROF. TS. DR. SUZAIMAH RAMLI", { after: 240 }),
+    coverLine("DR. SHARIFAH NABILA BINTI S AZLI SHAM", { after: 240 }),
     coverLine("CLASS"),
-    coverLine("2TSC2 (GROUP 5)", { after: 340 }),
+    coverLine("2TSC2 (GROUP 1)", { after: 340 }),
     new Table({
       width: { size: CONTENT_W, type: WidthType.DXA },
       columnWidths: rosterColW,
@@ -1336,11 +1336,11 @@ const mainChildren = [
   // 12.0 GROUP MEMBERS' CONTRIBUTIONS
   apaH1("12.0 Group Members' Contributions"),
   apaP([
-    "Every member of Group 5 contributed to distinct engineering, research, testing, and documentation deliverables so all three students understand the complete system ahead of live Q&A. Table 5 records the division of work.",
+    "Every member of Group 1 contributed to distinct engineering, research, testing, and documentation deliverables so all three students understand the complete system ahead of live Q&A. Table 5 records the division of work.",
   ]),
 
   apaLabel("Table 5"),
-  apaTitle("Group 5 Members' Responsibilities and Contribution Share"),
+  apaTitle("Group 1 Members' Responsibilities and Contribution Share"),
   makeBooktabsTable({
     colWidths: [560, 2720, 4746, 1000],
     headers: [
@@ -1570,7 +1570,7 @@ const mainSection = {
 };
 
 const doc = new Document({
-  creator: "Group 5 — TST 3273 (UPNM)",
+  creator: "Group 1 — TST 3273 (UPNM)",
   title:
     "Design and Development of an Agentic AI System for Universal Inclusive Learning (ilm.io v2)",
   description:
@@ -1591,7 +1591,7 @@ const doc = new Document({
 
 const outDocx = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(exportDir, "TST3273_Group5_IlmIO_Agentic_AI_Report.docx");
+  : path.join(exportDir, "TST3273_Group1_IlmIO_Agentic_AI_Report.docx");
 
 Packer.toBuffer(doc).then((buffer) => {
   fs.writeFileSync(outDocx, buffer);

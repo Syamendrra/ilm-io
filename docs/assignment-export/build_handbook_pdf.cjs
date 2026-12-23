@@ -264,7 +264,7 @@ const html = `<!DOCTYPE html>
       </div>
 
       <div class="c-team">
-        <h3>Created by Group 5 · Class 2TSC2 · Universiti Pertahanan Nasional Malaysia</h3>
+        <h3>Created by Group 1 · Class 2TSC2 · Universiti Pertahanan Nasional Malaysia</h3>
         <div class="team-grid">
           <div class="t-card"><b>Mohamad Iman Qayyum</b><span>2251985 · Safety &amp; Research</span></div>
           <div class="t-card"><b>Nik Ahmad Syakir</b><span>2250403 · Design, Voice &amp; Languages</span></div>
@@ -274,8 +274,8 @@ const html = `<!DOCTYPE html>
     </div>
 
     <div class="c-foot">
-      <span>TST 3273 Artificial Intelligence · Lecturer: Prof. Ts. Dr. Suzaimah Ramli</span>
-      <span>20 December 2026</span>
+      <span>TST 3273 Artificial Intelligence · Lecturer: Dr. Sharifah Nabila binti S Azli Sham</span>
+      <span>23 December 2026</span>
     </div>
   </section>
 
@@ -327,7 +327,7 @@ const html = `<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 2 of 6</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 1 (UPNM)</span><span>Page 2 of 6</span></div>
   </section>
 
   <!-- PAGE 3: HOW OUR AI HELPERS WORK -->
@@ -361,7 +361,7 @@ const html = `<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 3 of 6</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 1 (UPNM)</span><span>Page 3 of 6</span></div>
   </section>
 
   <!-- PAGE 4: 13 FRIENDLY WAYS TO LEARN -->
@@ -406,7 +406,7 @@ const html = `<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 4 of 6</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 1 (UPNM)</span><span>Page 4 of 6</span></div>
   </section>
 
   <!-- PAGE 5: VISUAL TOUR — COMFORT, LANGUAGES & VOICE -->
@@ -455,7 +455,7 @@ const html = `<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 5 of 6</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 1 (UPNM)</span><span>Page 5 of 6</span></div>
   </section>
 
   <!-- PAGE 6: 4 SAFETY PROMISES + QUICK START -->
@@ -510,7 +510,7 @@ const html = `<!DOCTYPE html>
       <img src="${IMG.qr}" alt="Handbook QR Code" style="width:72px;height:72px;border:1.5px solid #059669;border-radius:6px;background:#fff;flex:0 0 72px;" />
     </div>
 
-    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 5 (UPNM)</span><span>Page 6 of 6</span></div>
+    <div class="p-foot"><span>ilm.io v2 — Simple Visual Handbook · Group 1 (UPNM)</span><span>Page 6 of 6</span></div>
   </section>
 
 </body>

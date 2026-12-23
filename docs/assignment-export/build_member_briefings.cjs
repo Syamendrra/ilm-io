@@ -85,7 +85,7 @@ function baseCss(accent, accentDark, accentSoft) {
     size: A4;
     margin: 12mm 12mm 14mm 12mm;
     @bottom-left {
-      content: "TST 3273 · Group 5 · ilm.io v2 Personal Briefing";
+      content: "TST 3273 · Group 1 · ilm.io v2 Personal Briefing";
       font-family: "Segoe UI", Arial, sans-serif;
       font-size: 7.5pt;
       color: #64748b;
@@ -578,7 +578,7 @@ function buildSyamendrraHtml() {
   <section class="cover">
     <div class="cover-top">
       <div class="cover-logo-box"><img src="${IMG.logo}" alt="UPNM" /></div>
-      <div class="cover-pill">TST 3273 · Group 5 · Share 34%</div>
+      <div class="cover-pill">TST 3273 · Group 1 · Share 34%</div>
     </div>
 
     <div class="cover-main">
@@ -616,7 +616,7 @@ function buildSyamendrraHtml() {
 
     <div class="cover-footer">
       <span>Universiti Pertahanan Nasional Malaysia (UPNM) · Class 2TSC2</span>
-      <span>Lecturer: Prof. Ts. Dr. Suzaimah Ramli · 20/12/2026</span>
+      <span>Lecturer: Dr. Sharifah Nabila binti S Azli Sham · 23/12/2026</span>
     </div>
   </section>
 
@@ -851,7 +851,7 @@ function buildImanHtml() {
   <section class="cover">
     <div class="cover-top">
       <div class="cover-logo-box"><img src="${IMG.logo}" alt="UPNM" /></div>
-      <div class="cover-pill">TST 3273 · Group 5 · Share 33%</div>
+      <div class="cover-pill">TST 3273 · Group 1 · Share 33%</div>
     </div>
 
     <div class="cover-main">
@@ -887,7 +887,7 @@ function buildImanHtml() {
 
     <div class="cover-footer">
       <span>Universiti Pertahanan Nasional Malaysia (UPNM) · Class 2TSC2</span>
-      <span>Lecturer: Prof. Ts. Dr. Suzaimah Ramli · 20/12/2026</span>
+      <span>Lecturer: Dr. Sharifah Nabila binti S Azli Sham · 23/12/2026</span>
     </div>
   </section>
 
@@ -911,7 +911,7 @@ function buildImanHtml() {
   </div>
 
   <div class="card soft" style="margin-top:6px;">
-    <h4>What YOU Own in Group 5 (Your 33% Share)</h4>
+    <h4>What YOU Own in Group 1 (Your 33% Share)</h4>
     <p>Think of yourself as the <strong>Fact-Checker, Rulebook Curator &amp; Safety Inspector</strong> of our team:</p>
     <ul>
       <li><strong>Rulebooks (Knowledge Base):</strong> Curated the 4 static guides (<code>KB-COGA</code>, <code>KB-KSSM-OKU</code>, <code>KB-PEDAGOGY</code>, <code>KB-UNIVERSAL</code>) + 17 real APA 7 research links on the home page.</li>
@@ -1070,7 +1070,7 @@ function buildSyakirHtml() {
   <section class="cover">
     <div class="cover-top">
       <div class="cover-logo-box"><img src="${IMG.logo}" alt="UPNM" /></div>
-      <div class="cover-pill">TST 3273 · Group 5 · Share 33%</div>
+      <div class="cover-pill">TST 3273 · Group 1 · Share 33%</div>
     </div>
 
     <div class="cover-main">
@@ -1108,7 +1108,7 @@ function buildSyakirHtml() {
 
     <div class="cover-footer">
       <span>Universiti Pertahanan Nasional Malaysia (UPNM) · Class 2TSC2</span>
-      <span>Lecturer: Prof. Ts. Dr. Suzaimah Ramli · 20/12/2026</span>
+      <span>Lecturer: Dr. Sharifah Nabila binti S Azli Sham · 23/12/2026</span>
     </div>
   </section>
 

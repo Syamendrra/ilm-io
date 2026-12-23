@@ -17,8 +17,8 @@
 
   <p>
     <a href="public/ilm-io-v2-handbook.pdf"><strong>Visual Handbook PDF (6 pages)</strong></a> ·
-    <a href="docs/assignment-export/TST3273_Group5_IlmIO_v2_Presentation.pdf"><strong>Presentation Deck PDF (12 slides)</strong></a> ·
-    <a href="docs/assignment-export/TST3273_Group5_IlmIO_Agentic_AI_Report.pdf"><strong>APA 7 Report PDF</strong></a> ·
+    <a href="docs/assignment-export/TST3273_Group1_IlmIO_v2_Presentation.pdf"><strong>Presentation Deck PDF (12 slides)</strong></a> ·
+    <a href="docs/assignment-export/TST3273_Group1_IlmIO_Agentic_AI_Report.pdf"><strong>APA 7 Report PDF</strong></a> ·
     <a href="#quick-start"><strong>Quick Start</strong></a>
   </p>
 </div>
@@ -169,16 +169,16 @@ npm run start                # http://localhost:3000 (or: npm run dev)
 | Deliverable | Link |
 | :--- | :--- |
 | **Visual Platform Handbook (6-page PDF)** | [`public/ilm-io-v2-handbook.pdf`](public/ilm-io-v2-handbook.pdf) |
-| **Lecturer Presentation Deck (12-slide PPTX w/ 4 Live Demo GIFs)** | [`Presentation.pptx`](docs/assignment-export/TST3273_Group5_IlmIO_v2_Presentation.pptx) · [`Presentation.pdf`](docs/assignment-export/TST3273_Group5_IlmIO_v2_Presentation.pdf) |
-| **APA 7th Edition Group Report (PDF / DOCX)** | [`Report.pdf`](docs/assignment-export/TST3273_Group5_IlmIO_Agentic_AI_Report.pdf) · [`Report.docx`](docs/assignment-export/TST3273_Group5_IlmIO_Agentic_AI_Report_v2.docx) |
+| **Lecturer Presentation Deck (12-slide PPTX w/ 4 Live Demo GIFs)** | [`Presentation.pptx`](docs/assignment-export/TST3273_Group1_IlmIO_v2_Presentation.pptx) · [`Presentation.pdf`](docs/assignment-export/TST3273_Group1_IlmIO_v2_Presentation.pdf) |
+| **APA 7th Edition Group Report (PDF / DOCX)** | [`Report.pdf`](docs/assignment-export/TST3273_Group1_IlmIO_Agentic_AI_Report.pdf) · [`Report.docx`](docs/assignment-export/TST3273_Group1_IlmIO_Agentic_AI_Report.docx) |
 | **Personal Team Briefing PDFs** | [`Syamendrra`](docs/assignment-export/briefings/Briefing_Syamendrra_Ruben_2251970.pdf) · [`Iman`](docs/assignment-export/briefings/Briefing_Mohamad_Iman_Qayyum_2251985.pdf) · [`Syakir`](docs/assignment-export/briefings/Briefing_Nik_Ahmad_Syakir_2250403.pdf) |
 | **Exported Agent &amp; Copilot Studio Blueprints** | [`01_agent_config`](docs/assignment-export/01_agent_config_and_instructions.md) · [`02_knowledge`](docs/assignment-export/02_knowledge_sources_summary.md) · [`03_eval`](docs/assignment-export/03_test_cases_and_evaluation.md) · [`04_demo`](docs/assignment-export/04_report_and_demo_guide.md) · [`05_research`](docs/assignment-export/05_universal_inclusive_research_pipeline.md) |
 
 ---
 
-## Team — TST 3273 Group 5 (UPNM, Class 2TSC2)
+## Team — TST 3273 Group 1 (UPNM, Class 2TSC2)
 
-*Lecturer: **Prof. Ts. Dr. Suzaimah Ramli** · Universiti Pertahanan Nasional Malaysia (UPNM) · 20 December 2026*
+*Lecturer: **Dr. Sharifah Nabila binti S Azli Sham** · Universiti Pertahanan Nasional Malaysia (UPNM) · 23 December 2026*
 
 | No | Member | Matric No. | Primary Allocation | Share |
 | :---: | :--- | :---: | :--- | :---: |

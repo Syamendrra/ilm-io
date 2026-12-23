@@ -73,7 +73,7 @@ const FONT = "Segoe UI";
 
 const pptx = new PptxGenJS();
 pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
-pptx.author = "Group 5 — TST 3273 (UPNM)";
+pptx.author = "Group 1 — TST 3273 (UPNM)";
 pptx.company = "Universiti Pertahanan Nasional Malaysia";
 pptx.title = "ilm.io v2 — Visual Keynote Presentation";
 pptx.subject = "TST 3273 Artificial Intelligence Group Project";
@@ -96,7 +96,7 @@ function header(slide, num, kicker, title, badge) {
       x: 10.65, y: 0.42, w: 2.08, h: 0.42, fontFace: FONT, fontSize: 9.5, bold: true, color: C.blue, align: "center", valign: "middle",
     });
   }
-  slide.addText("ilm.io v2  ·  TST 3273 Group 5  ·  UPNM", {
+  slide.addText("ilm.io v2  ·  TST 3273 Group 1  ·  UPNM", {
     x: 0.6, y: 7.06, w: 8.5, h: 0.28, fontFace: FONT, fontSize: 8.5, color: C.muted,
   });
   slide.addText(`${num} / 12`, {
@@ -143,7 +143,7 @@ function gifFrame(slide, img, x, y, w, h, label) {
   s.addImage({ data: IMG.logo.pptxData, ...fitBox(IMG.logo, 0.78, 0.66, 2.09, 0.72) });
 
   s.addShape(pptx.shapes.ROUNDED_RECTANGLE, { x: 3.22, y: 0.78, w: 3.55, h: 0.44, rectRadius: 0.22, fill: { color: "1E3A5F" }, line: { color: "60A5FA", width: 1 } });
-  s.addText("TST 3273  ·  GROUP 5  ·  2TSC2", {
+  s.addText("TST 3273  ·  GROUP 1  ·  2TSC2", {
     x: 3.22, y: 0.78, w: 3.55, h: 0.44, fontFace: FONT, fontSize: 10.5, bold: true, color: "BFDBFE", align: "center", valign: "middle",
   });
 
@@ -161,7 +161,7 @@ function gifFrame(slide, img, x, y, w, h, label) {
     { text: "3. Syamendrra Ruben  ", options: { bold: true, color: C.white } }, { text: "(2251970)", options: { color: "93C5FD" } },
   ], { x: 0.92, y: 5.06, w: 6.9, h: 1.12, fontFace: FONT, fontSize: 13.5, lineSpacingMultiple: 1.42 });
 
-  s.addText("Prof. Ts. Dr. Suzaimah Ramli   ·   20 December 2026", {
+  s.addText("Dr. Sharifah Nabila binti S Azli Sham   ·   23 December 2026", {
     x: 0.65, y: 6.66, w: 7.4, h: 0.34, fontFace: FONT, fontSize: 11.5, color: "CBD5E1",
   });
 
@@ -186,7 +186,7 @@ function gifFrame(slide, img, x, y, w, h, label) {
     x: 9.26, y: 5.84, w: 3.46, h: 0.28, fontFace: "Consolas", fontSize: 7.4, color: C.royal, align: "center",
   });
 
-  s.addNotes(`[ALL — INTRO] Welcome Prof. Ts. Dr. Suzaimah Ramli! Feel free to scan the QR code on the right to open our 6-page Visual Handbook PDF (${HANDBOOK_URL}) on your phone while we present ilm.io v2.`);
+  s.addNotes(`[ALL — INTRO] Welcome Dr. Sharifah Nabila binti S Azli Sham! Feel free to scan the QR code on the right to open our 6-page Visual Handbook PDF (${HANDBOOK_URL}) on your phone while we present ilm.io v2.`);
 }
 
 // ── SLIDE 2: PROBLEM VS SOLUTION (VISUAL CONTRAST) ───────────────────────────
@@ -418,7 +418,7 @@ function gifFrame(slide, img, x, y, w, h, label) {
   s.background = { color: C.navy };
   s.addShape(pptx.shapes.RECTANGLE, { x: 0, y: 0, w: 13.333, h: 0.09, fill: { color: C.emerald }, line: { type: "none" } });
 
-  s.addText("GROUP 5  ·  THANK YOU", {
+  s.addText("GROUP 1  ·  THANK YOU", {
     x: 0.65, y: 0.48, w: 8.5, h: 0.3, fontFace: FONT, fontSize: 11, bold: true, color: "34D399", charSpacing: 1.8,
   });
   s.addText("Ready for Live Demo & Questions!", {
@@ -456,7 +456,7 @@ function gifFrame(slide, img, x, y, w, h, label) {
 
   s.addText("12 / 12", { x: 11.4, y: 6.9, w: 1.33, h: 0.3, fontFace: FONT, fontSize: 10, bold: true, color: "94A3B8", align: "right" });
 
-  s.addNotes("[ALL — CLOSING] Thank Prof. Ts. Dr. Suzaimah Ramli and invite questions or live demo requests! Honest limitation notes if asked: BIM/ASL gloss cues don't replace certified live interpreters, Braille .txt needs hardware for raised diagrams, and free-tier TTS is ~10 req/day/model (cached on disk in 7 ms).");
+  s.addNotes("[ALL — CLOSING] Thank Dr. Sharifah Nabila binti S Azli Sham and invite questions or live demo requests! Honest limitation notes if asked: BIM/ASL gloss cues don't replace certified live interpreters, Braille .txt needs hardware for raised diagrams, and free-tier TTS is ~10 req/day/model (cached on disk in 7 ms).");
 }
 
 // =============================================================================
@@ -515,7 +515,7 @@ function buildSlidesHtml() {
       <div>
         <div style="display:flex;align-items:center;gap:5mm;margin-bottom:9mm;">
           <div style="background:#fff;padding:2.5mm 4.5mm;border-radius:3mm;"><img src="${IMG.logo.dataUri}" style="height:15mm;display:block;" /></div>
-          <div style="background:#1e3a5f;border:1px solid #60a5fa;color:#bfdbfe;padding:2.5mm 6mm;border-radius:999px;font-size:10pt;font-weight:700;">TST 3273 · GROUP 5 · 2TSC2</div>
+          <div style="background:#1e3a5f;border:1px solid #60a5fa;color:#bfdbfe;padding:2.5mm 6mm;border-radius:999px;font-size:10pt;font-weight:700;">TST 3273 · GROUP 1 · 2TSC2</div>
         </div>
         <div style="font-size:58pt;font-weight:800;line-height:1.02;margin-bottom:4mm;">ilm.io v2</div>
         <div style="font-size:25pt;color:#6ee7b7;line-height:1.2;margin-bottom:10mm;">Learning that adapts to how<br/>every brain &amp; body learns.</div>
@@ -524,7 +524,7 @@ function buildSlidesHtml() {
           <b>2. Nik Ahmad Syakir</b> <span style="color:#93c5fd;">(2250403)</span><br/>
           <b>3. Syamendrra Ruben</b> <span style="color:#93c5fd;">(2251970)</span>
         </div>
-        <div style="font-size:11pt;color:#cbd5e1;">Prof. Ts. Dr. Suzaimah Ramli &nbsp;·&nbsp; 20 December 2026</div>
+        <div style="font-size:11pt;color:#cbd5e1;">Dr. Sharifah Nabila binti S Azli Sham &nbsp;·&nbsp; 23 December 2026</div>
       </div>
       <div class="qr-card">
         <div class="qr-top">SCAN FOR VISUAL HANDBOOK</div>
@@ -575,7 +575,7 @@ function buildSlidesHtml() {
         </div>
       </div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>2 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>2 / 12</b></div>
   </section>
 
   <!-- SLIDE 3 -->
@@ -600,7 +600,7 @@ function buildSlidesHtml() {
     <div style="background:#0f172a;color:#6ee7b7;border-radius:4mm;padding:7mm;text-align:center;font-size:15pt;font-weight:800;">
       Head Chef (Ilm Maestro) &nbsp;&nbsp;·&nbsp;&nbsp; Open-Book Librarian (5 Trusted Guides) &nbsp;&nbsp;·&nbsp;&nbsp; Checkout Brake (Confirm Gate)
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>3 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>3 / 12</b></div>
   </section>
 
   <!-- SLIDE 4 -->
@@ -613,7 +613,7 @@ function buildSlidesHtml() {
       <div class="pill g">4 Safe Readers (Auto-Run)</div>
       <div class="pill r">11 Makers (Ask First!)</div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>4 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>4 / 12</b></div>
   </section>
 
   <!-- SLIDE 5 -->
@@ -640,7 +640,7 @@ function buildSlidesHtml() {
     <div style="background:#ecfdf5;border:2px solid #059669;border-radius:4mm;padding:6mm;text-align:center;font-size:14pt;font-weight:800;color:#065f46;">
       Searches by BOTH exact words AND meaning &nbsp;·&nbsp; Always adds proof tags like [KB-COGA] &nbsp;·&nbsp; Exceeds min 3 sources!
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>5 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>5 / 12</b></div>
   </section>
 
   <!-- SLIDE 6 -->
@@ -653,7 +653,7 @@ function buildSlidesHtml() {
       <div style="background:#fffbeb;border:2.5px solid #d97706;border-radius:4mm;padding:7mm;text-align:center;"><div style="font-size:18pt;font-weight:800;color:#d97706;margin-bottom:2mm;">2. Pauses for OK</div><div style="font-size:12.5pt;">Nothing saves until you click Confirm.</div></div>
       <div style="background:#fef2f2;border:2.5px solid #dc2626;border-radius:4mm;padding:7mm;text-align:center;"><div style="font-size:18pt;font-weight:800;color:#dc2626;margin-bottom:2mm;">3. Honest Limits</div><div style="font-size:12.5pt;">Says "I am AI" &amp; no medical advice.</div></div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>6 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>6 / 12</b></div>
   </section>
 
   <!-- SLIDE 7 -->
@@ -666,7 +666,7 @@ function buildSlidesHtml() {
       <div class="pill">Tier 2 · Blind, Deaf &amp; Speech (3)</div>
       <div class="pill a">Tier 3 · Targeted Aids (4)</div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>7 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>7 / 12</b></div>
   </section>
 
   <!-- SLIDE 8: DEMO GIF 1 -->
@@ -682,7 +682,7 @@ function buildSlidesHtml() {
       <div class="pill">Zero Hand-Strain (Dysgraphia)</div>
       <div class="pill a">Visual Memory Anchors</div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>8 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>8 / 12</b></div>
   </section>
 
   <!-- SLIDE 9: DEMO GIF 2 -->
@@ -698,7 +698,7 @@ function buildSlidesHtml() {
       <div class="pill">BDA Cream → Obsidian AAA</div>
       <div class="pill a">Live Sliders (14–24 px)</div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>9 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>9 / 12</b></div>
   </section>
 
   <!-- SLIDE 10: DEMO GIF 3 -->
@@ -714,7 +714,7 @@ function buildSlidesHtml() {
       <div class="pill g">Temporary Language Peek</div>
       <div class="pill a">Natural Malaysian Voice</div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>10 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>10 / 12</b></div>
   </section>
 
   <!-- SLIDE 11: DEMO GIF 4 -->
@@ -741,13 +741,13 @@ function buildSlidesHtml() {
         <div style="background:#0f172a;color:#6ee7b7;border-radius:999px;padding:3.5mm;text-align:center;font-weight:800;font-size:12pt;margin-top:1mm;">5 / 5 PASSED LIVE · 28.4 s</div>
       </div>
     </div>
-    <div class="foot"><span>ilm.io v2 · TST 3273 Group 5 · UPNM</span><b>11 / 12</b></div>
+    <div class="foot"><span>ilm.io v2 · TST 3273 Group 1 · UPNM</span><b>11 / 12</b></div>
   </section>
 
   <!-- SLIDE 12 -->
   <section class="slide dark">
     <div class="bar-t"></div>
-    <div style="font-size:11pt;font-weight:800;color:#34d399;letter-spacing:0.14em;margin:4mm 0 2mm 0;">GROUP 5 · THANK YOU</div>
+    <div style="font-size:11pt;font-weight:800;color:#34d399;letter-spacing:0.14em;margin:4mm 0 2mm 0;">GROUP 1 · THANK YOU</div>
     <h2 style="font-size:31pt;font-weight:800;margin:0 0 10mm 0;color:#fff;">Ready for Live Demo &amp; Questions!</h2>
     <div style="display:grid;grid-template-columns:1fr 70mm;gap:8mm;">
       <div>
@@ -776,12 +776,12 @@ function buildSlidesHtml() {
 }
 
 async function run() {
-  const outPptx = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.pptx");
+  const outPptx = path.join(exportDir, "TST3273_Group1_IlmIO_v2_Presentation.pptx");
   await pptx.writeFile({ fileName: outPptx });
   console.log(`WROTE_PPTX: ${outPptx} (${fs.statSync(outPptx).size} bytes)`);
 
-  const outHtml = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.html");
-  const outPdf = path.join(exportDir, "TST3273_Group5_IlmIO_v2_Presentation.pdf");
+  const outHtml = path.join(exportDir, "TST3273_Group1_IlmIO_v2_Presentation.html");
+  const outPdf = path.join(exportDir, "TST3273_Group1_IlmIO_v2_Presentation.pdf");
   fs.writeFileSync(outHtml, buildSlidesHtml(), "utf8");
 
   const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
